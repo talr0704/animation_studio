@@ -1,0 +1,16 @@
+const cards=document.getElementById('animation-cards'),status=document.getElementById('board-status');
+const github=path=>'https://github.com/talr0704/animation_studio/blob/main/'+path;
+function addCard({label,editor,files,note}){
+ const card=document.createElement('article');card.className='animation-card';const heading=document.createElement('h2');heading.textContent=label;const explanation=document.createElement('p');explanation.textContent=note;const nav=document.createElement('nav'),link=document.createElement('a');link.href=editor;link.textContent='פתיחת לוח העריכה';nav.append(link);card.append(heading,explanation,nav);
+ for(const file of files){const row=document.createElement('div');row.className='animation-file';const title=document.createElement('strong');title.textContent=file.label;const path=document.createElement('code');path.textContent=file.path;const open=document.createElement('a');open.href=github(file.path);open.target='_blank';open.rel='noopener';open.textContent='הקובץ בגיטהאב ↗';const copy=document.createElement('button');copy.type='button';copy.textContent='העתקת הנתיב';copy.onclick=async()=>{try{await navigator.clipboard.writeText(file.path);status.textContent='הועתק: '+file.path;}catch{status.textContent='העתיקי את הנתיב המוצג בכרטיס.';}};row.append(title,path,open,document.createTextNode(' '),copy);card.append(row);}
+ cards.append(card);
+}
+try{
+ const response=await fetch(new URL('../assets/catalog.json',import.meta.url));if(!response.ok)throw Error('הקטלוג לא נטען');const catalog=await response.json();
+ addCard({label:'דלת הגינה והשלטים',editor:'game.html?gardenEditor=1',files:[{label:'מיקום, גודל ושני מצבי הדלת',path:'assets/scenes/garden/layout/signs.json'}],note:'עריכה בתוך הגינה, עם מצב סגור וחצי־פתוח. הקובץ משמש ישירות במשחק. ההורדה נקראת signs.json; מחליפים את הקובץ הקיים בנתיב המוצג.'});
+ for(const entry of catalog.props.filter(p=>p.editable&&p.assembly&&p.animation))addCard({label:entry.label??entry.id,editor:`studio.html?prop=${encodeURIComponent(entry.id)}${entry.category==='furniture'?'&category=furniture':''}`,files:[{label:'הרכבת החלקים והמראה הראשוני',path:entry.assembly},{label:'תנועה ופריימים',path:entry.animation}],note:'סדרי חלקים ופריימים באותו עורך. שינוי סידור מייצא assembly.json; שינוי תנועה מייצא את קובץ האנימציה. העלי רק מה שהשתנה.'});
+ addCard({label:'פופה — תנועות הדמות',editor:'index.html?edit=1',files:(catalog.characters.find(c=>c.id==='popa')?.studioAnimations??[]).map(path=>({label:'תנועת דמות שמורה',path})),note:'עורך הדמות הקיים. תנועות חדשות וקובצי ייצוא כלליים נשלחים לשילוב; אין להחליף קובץ של תנועה אחרת.'});
+ addCard({label:'מומו — טיוטות אנימציה',editor:'character-studio.html?character=momo&mode=animation',files:[{label:'טיוטות לעבודה ולאישור',path:'assets/characters/momo/animations/studio-drafts.json'}],note:'עורכים חלקים והבעות פנים. טיוטות אינן מחליפות אוטומטית את האנימציות המאושרות במשחק.'});
+ status.textContent='בחרי אנימציה כדי לערוך. בכל כרטיס מופיעים הקבצים הקיימים לעדכון.';
+}catch(error){status.textContent=error.message;}
+document.getElementById('search').oninput=event=>{const query=event.target.value.trim();for(const card of cards.children)card.hidden=!card.textContent.includes(query);};
