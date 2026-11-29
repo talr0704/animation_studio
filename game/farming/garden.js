@@ -1,4 +1,4 @@
-import {mountGardenDoor} from './door.js';
+import {mountGardenDoor} from './door.js?v=sign2';
 import {mountWatering} from './watering.js?v=water-art3';
 import {gardenGeometry} from './layout.js?v=scene2';
 import {createStrawberryGarden,GROWTH_MS} from './strawberries.js';
@@ -31,7 +31,7 @@ export function mountStrawberryGarden({container,store,onAction,onHome,onFruitGa
   for(const [id,rect,enabled]of [['home',[1484,155,173,278],true],['kitchen',[60,200,250,230],garden.snapshot().complete],['fruit-game',[0,0,255,180],true]]){
    const node=$(id),[x,y,w,h]=rect,px=left+x*scale,py=top+y*scale;node.hidden=!enabled||px+w*scale<15||px>width-15||py+h*scale<0||py>height;
    Object.assign(node.style,{left:px+'px',top:py+'px',width:w*scale+'px',height:h*scale+'px'});
-   if(id==='home'){const sign=node.querySelector('.garden-door-sign');if(sign)sign.style.transform=`translateX(${Math.min(0,width-8-px-w*scale*.93)}px)`;}
+   if(id==='home'){const sign=node.querySelector('.garden-door-sign');if(sign)sign.style.setProperty('--sign-shift',`${Math.min(0,width-8-px-w*scale*.82)}px`);}
   }
   $('pan-previous').hidden=!canPan||focus===0;$('pan-next').hidden=!canPan||focus===2;$('camera').hidden=!canPan;
   watering?.layout();

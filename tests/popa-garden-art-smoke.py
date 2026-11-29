@@ -9,6 +9,10 @@ with sync_playwright() as p:
  page.locator('#farm-home').hover();page.wait_for_timeout(250)
  assert page.locator('.garden-door-leaf').evaluate('(e)=>getComputedStyle(e).animationName')=='garden-door-sway'
  assert float(page.locator('.garden-door-open').evaluate('(e)=>getComputedStyle(e).opacity'))>.8
+ assert page.locator('.garden-door-sign').evaluate('(e)=>getComputedStyle(e).transform')!='none'
+ assert page.locator('.garden-door-sign').evaluate('(e)=>e.offsetWidth/e.closest("button").offsetWidth')<.7
+ assert page.locator('#farm-home').get_attribute('title') is None
+ page.locator('#farm-home').screenshot(path='/tmp/garden-door-hover.png')
  page.locator('.farm-plot').first.click();target=page.locator('#farm-water-target').bounding_box();tool=page.locator('#farm-watering-can').bounding_box();page.mouse.move(tool['x']+65,tool['y']+45);page.mouse.down();page.mouse.move(target['x']+target['width']/2-81,target['y']-112);page.clock.run_for(500)
  assert page.locator('.water-stream').is_visible();assert page.locator('.water-stream').get_attribute('src').endswith('effects/water/images/stream.png');assert page.locator('.water-splash').is_visible();assert page.locator('.wet-soil').get_attribute('src').endswith('puddle.png')
  page.screenshot(path='/tmp/garden-new-art-pour.png');page.mouse.up();assert page.locator('.water-stream').is_hidden()
