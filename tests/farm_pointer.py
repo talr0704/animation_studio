@@ -33,3 +33,10 @@ def focus_plot(page,index):
 
 def leave_garden(page):
  focus_plot(page,2);page.locator('#farm-home').click();page.clock.run_for(400)
+
+def harvest_plot(page,index):
+ focus_plot(page,index)
+ if index==0:
+  berry=page.locator('.harvest-pick').bounding_box();basket=page.locator('.harvest-basket').bounding_box()
+  page.mouse.move(berry['x']+berry['width']/2,berry['y']+berry['height']/2);page.mouse.down();page.mouse.move(basket['x']+basket['width']/2,basket['y']+basket['height']*.55,steps=8);page.mouse.up();page.clock.run_for(400)
+ else:page.locator('.farm-plot').nth(index).click()

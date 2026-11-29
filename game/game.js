@@ -1,4 +1,4 @@
-import {mountStrawberryGarden} from './farming/garden.js?v=illustrated11';
+import {mountStrawberryGarden} from './farming/garden.js?v=illustrated13';
 import {mountFirstMeeting} from './story/first-meeting.js?v=bake-momo4';
 import {progressStore, readProfile, actionId} from './progress/store.js?v=3';
 import {roomBaseScale} from './room-scale.js';

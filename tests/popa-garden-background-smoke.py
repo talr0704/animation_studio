@@ -1,4 +1,4 @@
-from farm_pointer import water_first_plot,focus_plot,leave_garden
+from farm_pointer import harvest_plot,water_first_plot,focus_plot,leave_garden
 """The uploaded garden fills the portrait viewport and all three plots remain playable."""
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
@@ -14,7 +14,7 @@ with sync_playwright() as p:
   else:plot.click()
   assert plot.is_disabled()
  page.clock.run_for(21000)
- for i in range(3):focus_plot(page,i);page.locator('.farm-plot').nth(i).click()
+ for i in range(3):harvest_plot(page,i)
  assert page.evaluate('JSON.parse(localStorage.getItem("popaProgressV1")).inventory.strawberry')==3
  for w,h in [(1440,1000),(844,390)]:
   page.set_viewport_size({'width':w,'height':h});page.clock.run_for(50);page.evaluate('window.dispatchEvent(new Event("resize"))');assert page.locator('.farm-plot:visible').count()==3

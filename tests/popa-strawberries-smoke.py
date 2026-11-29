@@ -1,4 +1,4 @@
-from farm_pointer import water_first_plot,focus_plot,leave_garden
+from farm_pointer import harvest_plot,water_first_plot,focus_plot,leave_garden
 """First meeting -> real planting/watering/timed harvest -> saved next quest step."""
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
@@ -24,7 +24,7 @@ with sync_playwright() as p:
  page.reload(wait_until='networkidle');page.wait_for_selector('#loading',state='hidden');page.locator('#garden-tab').click();assert saved()['farming']['plots']==dates
  page.clock.run_for(21000);assert page.locator('.farm-plot[data-stage=ready]').count()==3
  page.screenshot(path='/tmp/popa-farm-ready.png')
- for i in range(3):page.locator('.farm-plot').nth(i).click()
+ for i in range(3):harvest_plot(page,i)
  assert saved()['inventory']=={'strawberry':3};assert saved()['story']['firstCake']['step']=='bake-with-bonnie';assert saved()['wallet']['coins']==0
  assert page.locator('.farm-plot:disabled').count()==3
  leave_garden(page);assert 'לאפות עם מומו' in page.locator('#first-quest').text_content()

@@ -1,4 +1,4 @@
-from farm_pointer import water_first_plot,focus_plot
+from farm_pointer import harvest_plot,water_first_plot,focus_plot
 """Real harvests -> kitchen with Momo -> persistent ingredients/timer -> one cake."""
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
@@ -10,7 +10,7 @@ with sync_playwright() as p:
   if i==0:water_first_plot(page)
   else:plot.click()
  page.clock.run_for(21000)
- for plot in page.locator('.farm-plot').all():plot.click()
+ for i in range(3):harvest_plot(page,i)
  focus_plot(page,0);page.locator('#farm-kitchen').click();page.wait_for_selector('body[data-ready=true]');assert page.locator('#momo [data-character=momo]').count()==1
  def state():return page.evaluate('JSON.parse(localStorage.getItem("popaProgressV1"))')
  page.locator('#basket').click();assert state()['baking']['strawberries']==1;assert state()['inventory']['strawberry']==2
