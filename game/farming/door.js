@@ -1,6 +1,6 @@
 const asset=path=>new URL('../../assets/'+path,import.meta.url).href;
 export function mountGardenDoor(button,onExit){
- button.innerHTML='<span class="garden-door-leaf"><img class="garden-door-closed" alt=""><img class="garden-door-open" alt=""><span class="garden-door-sign"><img alt=""><span>חזרה לבית</span></span></span>';
+ button.innerHTML='<span class="garden-door-placement"><span class="garden-door-leaf"><img class="garden-door-closed" alt=""><img class="garden-door-open" alt=""><span class="garden-door-sign"><img alt=""><span>חזרה לבית</span></span></span></span>';
  button.querySelector('.garden-door-closed').src=asset('scenes/garden/props/home-door/images/closed.png');
  button.querySelector('.garden-door-open').src=asset('scenes/garden/props/home-door/images/half-open.png');
  button.querySelector('.garden-door-sign img').src=asset('scenes/shops/props/17-storefronts/images/sign.png');

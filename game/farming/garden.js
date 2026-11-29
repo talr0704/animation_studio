@@ -1,5 +1,5 @@
-import {mountGardenSignEditor} from './sign-editor.js?v=1';
-import {mountGardenDoor} from './door.js?v=sign2';
+import {mountGardenSignEditor} from './sign-editor.js?v=2';
+import {mountGardenDoor} from './door.js?v=placement3';
 import {mountWatering} from './watering.js?v=water-art3';
 import {gardenGeometry} from './layout.js?v=scene2';
 import {createStrawberryGarden,GROWTH_MS} from './strawberries.js';
