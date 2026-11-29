@@ -6,10 +6,17 @@ with sync_playwright() as p:
  assert page.locator('.garden-guide').is_visible();assert page.locator('#farm-guide-art').evaluate('(e)=>e.complete&&e.naturalWidth===1983');assert page.locator('#farm-instruction').inner_text()
  assert page.locator('#farm-home .garden-door-sign').inner_text()=='חזרה לבית'
  assert page.locator('#farm-kitchen').evaluate('(e)=>getComputedStyle(e).backgroundColor')=='rgba(0, 0, 0, 0)'
- page.locator('#farm-home').hover();page.wait_for_timeout(250)
- assert page.locator('.garden-door-leaf').evaluate('(e)=>getComputedStyle(e).animationName')=='garden-door-sway'
- assert float(page.locator('.garden-door-open').evaluate('(e)=>getComputedStyle(e).opacity'))>.8
- assert page.locator('.garden-door-sign').evaluate('(e)=>getComputedStyle(e).transform')!='none'
+ # Even different saved open-state dimensions must not activate on hover/focus.
+ page.locator('#farm-home').evaluate("e=>e.style.setProperty('--door-open-width','130')")
+ selectors=['.garden-door-placement','.garden-door-sign','.garden-gate-sign']
+ before=[page.locator(selector).evaluate('(e)=>{const s=getComputedStyle(e);return [s.left,s.top,s.width,s.height,s.transform]}') for selector in selectors]
+ page.locator('#farm-home').hover();page.clock.run_for(800)
+ assert page.locator('.garden-door-leaf').evaluate('(e)=>getComputedStyle(e).animationName')=='none'
+ assert float(page.locator('.garden-door-open').evaluate('(e)=>getComputedStyle(e).opacity'))==0
+ after=[page.locator(selector).evaluate('(e)=>{const s=getComputedStyle(e);return [s.left,s.top,s.width,s.height,s.transform]}') for selector in selectors]
+ assert before==after,(before,after)
+ page.locator('#farm-home').focus();page.clock.run_for(800)
+ assert before==[page.locator(selector).evaluate('(e)=>{const s=getComputedStyle(e);return [s.left,s.top,s.width,s.height,s.transform]}') for selector in selectors]
  assert page.locator('.garden-door-sign').evaluate('(e)=>e.offsetWidth/e.closest("button").offsetWidth')<.7
  assert page.locator('#farm-home').get_attribute('title') is None
  page.locator('#farm-home').screenshot(path='/tmp/garden-door-hover.png')
@@ -20,4 +27,4 @@ with sync_playwright() as p:
   page.set_viewport_size({'width':width,'height':height});page.evaluate('window.dispatchEvent(new Event("resize"))');r=page.locator('.garden-guide').bounding_box();assert r['x']>=0 and r['x']+r['width']<=width+1
   focus_plot(page,2);assert page.locator('#farm-home').is_visible();sign=page.locator('.garden-door-sign').bounding_box();assert sign['x']>=0 and sign['x']+sign['width']<=width+1;page.screenshot(path=f'/tmp/garden-door-{width}.png')
  page.locator('.garden-door-sign').click();assert page.locator('#farm-home').get_attribute('data-leaving')=='true';page.clock.run_for(400);assert page.locator('#room').is_visible();assert not errors,errors;assert not failed,failed;b.close()
-print('PASS uploaded guide/door/sign, hover swing, timed exit, clear kitchen hotspot, new stream/splash/puddle and mobile layout')
+print('PASS uploaded guide/door/sign, stable hover/focus geometry, timed exit, clear kitchen hotspot, new stream/splash/puddle and mobile layout')
