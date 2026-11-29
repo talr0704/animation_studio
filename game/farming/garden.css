@@ -25,7 +25,7 @@ a.farm-hotspot,button.farm-hotspot,#farm-kitchen{padding:0;border:0;background:t
 @keyframes garden-door-sway{0%,100%{transform:perspective(600px) rotateY(-3deg) rotateZ(0)}40%{transform:perspective(600px) rotateY(-9deg) rotateZ(-.4deg)}75%{transform:perspective(600px) rotateY(-1deg) rotateZ(.2deg)}}
 .garden-door-sign,.garden-gate-sign{position:absolute;display:block;left:18%;top:18%;width:64%;aspect-ratio:284/216;pointer-events:none}.garden-door-sign img,.garden-gate-sign img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.garden-door-sign>span,.garden-gate-sign>span{position:absolute;left:8%;right:8%;top:43%;height:43%;display:flex;align-items:center;justify-content:center;color:#573b25;font-size:clamp(10px,.8vw,13px);font-weight:700;line-height:1.15;text-shadow:0 1px #ffe6bd}
 .garden-door-sign{pointer-events:auto;cursor:pointer;translate:var(--sign-shift,0px) 0;transform-origin:50% 50%;transition:transform .16s}
-#farm-home:hover .garden-door-sign,#farm-home:focus-visible .garden-door-sign,#farm-home[data-leaving=true] .garden-door-sign{transform:translateX(6%) skewY(-13deg) scaleX(.78)}
+
 .garden-gate-sign{left:29%;width:42%;top:18%}
 .garden-guide{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(450px,72vw);aspect-ratio:1983/793;z-index:20;pointer-events:none}.garden-guide>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}.garden-guide>div{position:absolute;inset:17% 10% 14%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:7px}.garden-guide h2{margin:0;font-size:18px}.garden-guide p{margin:0;font-size:16px;line-height:1.45;color:#573f2b}
 .watering-target{z-index:auto}.wet-soil{z-index:1;top:0;left:22%;width:56%;height:30px;opacity:calc(var(--wet,0)*.4);object-fit:contain}.water-pips{z-index:3}
@@ -36,3 +36,23 @@ a.farm-hotspot,button.farm-hotspot,#farm-kitchen{padding:0;border:0;background:t
 .watering-effects .water-stream{object-fit:fill;transform-origin:0 0;animation:water-flow-shimmer .25s ease-in-out infinite alternate}.watering-effects .water-splash{object-fit:contain;transform-origin:50% 80%;animation:water-splash-ripple .24s ease-in-out infinite alternate}
 @keyframes water-flow-shimmer{from{opacity:.85;filter:brightness(1)}to{opacity:1;filter:brightness(1.08)}}@keyframes water-splash-ripple{from{transform:scale(.86,1)}to{transform:scale(1.06,.88)}}
 @media(prefers-reduced-motion:reduce){.watering-effects .water-stream,.watering-effects .water-splash{animation:none}}
+
+/* Sign placement uses percentages of its parent door, independent of screen size. */
+.garden-door-sign{left:calc(var(--sign-closed-x,18)*1%);top:calc(var(--sign-closed-y,18)*1%);width:calc(var(--sign-closed-width,64)*1%);transform:rotate(calc(var(--sign-closed-rotation,0)*1deg)) skewY(calc(var(--sign-closed-skew,0)*1deg)) scaleX(var(--sign-closed-scaleX,1));}
+.garden-gate-sign{left:calc(var(--sign-x,29)*1%);top:calc(var(--sign-y,18)*1%);width:calc(var(--sign-width,42)*1%);transform:rotate(calc(var(--sign-rotation,0)*1deg)) skewY(calc(var(--sign-skew,0)*1deg)) scaleX(var(--sign-scaleX,1));}
+.strawberry-garden:not(.editing-garden-signs) #farm-home:hover .garden-door-sign,.strawberry-garden:not(.editing-garden-signs) #farm-home:focus-visible .garden-door-sign,#farm-home[data-leaving=true] .garden-door-sign,.editing-garden-signs[data-sign-preview=open] .garden-door-sign,.editing-garden-signs[data-sign-preview=animate] .garden-door-sign{left:calc(var(--sign-open-x,21.84)*1%);top:calc(var(--sign-open-y,18)*1%);width:calc(var(--sign-open-width,64)*1%);transform:rotate(calc(var(--sign-open-rotation,0)*1deg)) skewY(calc(var(--sign-open-skew,-13)*1deg)) scaleX(var(--sign-open-scaleX,0.78));}
+
+.editing-garden-signs .garden-door-leaf{animation:none!important;transform:none!important}
+.editing-garden-signs .garden-door-sign{transition:none;outline:2px dashed #b55f91;touch-action:none}
+.editing-garden-signs .garden-gate-sign{pointer-events:auto;outline:2px dashed #b55f91;touch-action:none}
+.editing-garden-signs .garden-door-open{opacity:0!important}.editing-garden-signs .garden-door-closed{opacity:1!important}
+.editing-garden-signs[data-sign-preview=open] .garden-door-open,.editing-garden-signs[data-sign-preview=animate] .garden-door-open{opacity:1!important}
+.editing-garden-signs[data-sign-preview=open] .garden-door-closed,.editing-garden-signs[data-sign-preview=animate] .garden-door-closed{opacity:0!important}
+.editing-garden-signs[data-sign-preview=animate] .garden-door-leaf{animation:garden-door-sway 1.6s ease-in-out infinite!important}
+.editing-garden-signs[data-sign-preview=animate] .garden-door-sign{outline:none}
+.editing-garden-signs #farm-kitchen[hidden]{display:block!important}
+.editing-garden-signs .farm-plots,.editing-garden-signs .watering-can{pointer-events:none}
+.garden-edit-toggle{position:absolute;bottom:14px;left:14px;z-index:100;padding:9px 14px;border:1px solid #b88a61;border-radius:12px;background:#fff7e8;color:#513a2d;font:inherit;cursor:pointer}
+.garden-sign-editor{position:absolute;top:16px;left:16px;width:280px;max-width:calc(100% - 16px);max-height:calc(100% - 80px);overflow:auto;box-sizing:border-box;z-index:101;padding:12px;border:2px solid #b88a61;border-radius:16px;background:#fff8ed;color:#513a2d;box-shadow:0 4px 18px #513a2d33;font-size:13px}
+.garden-sign-editor[hidden]{display:none}.garden-sign-editor header{display:flex;gap:6px;justify-content:space-between}.garden-sign-editor [data-move]{cursor:move;touch-action:none}.garden-sign-editor label{display:block;margin:8px 0}.garden-sign-editor input,.garden-sign-editor select{display:block;width:100%;box-sizing:border-box;font:inherit;padding:6px;border:1px solid #b88a61;border-radius:7px;background:white;color:#513a2d}.garden-sign-editor input[type=number]{direction:ltr}.garden-sign-editor p{line-height:1.5;margin:8px 0}.garden-sign-editor button{border:1px solid #a77850;border-radius:9px;background:#ffedd4;color:#513a2d;padding:8px;font:inherit;font-weight:600;cursor:pointer;min-height:36px}.garden-sign-fields{display:grid;grid-template-columns:1fr 1fr;gap:0 9px}.garden-sign-actions{display:flex;flex-wrap:wrap;gap:6px}
+@media(prefers-reduced-motion:reduce){.editing-garden-signs[data-sign-preview=animate] .garden-door-leaf{animation:none!important}}

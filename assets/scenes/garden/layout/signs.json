@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "scene": "garden-signs",
+  "home": {
+    "closed": {"x":18,"y":18,"width":64,"rotation":0,"skew":0,"scaleX":1},
+    "open": {"x":21.84,"y":18,"width":64,"rotation":0,"skew":-13,"scaleX":0.78}
+  },
+  "kitchen": {"x":29,"y":18,"width":42,"rotation":0,"skew":0,"scaleX":1}
+}

@@ -1,3 +1,4 @@
+import {mountGardenSignEditor} from './sign-editor.js?v=1';
 import {mountGardenDoor} from './door.js?v=sign2';
 import {mountWatering} from './watering.js?v=water-art3';
 import {gardenGeometry} from './layout.js?v=scene2';
@@ -9,7 +10,7 @@ export function mountStrawberryGarden({container,store,onAction,onHome,onFruitGa
  scene.className='strawberry-garden';scene.hidden=true;scene.setAttribute('aria-label','גינת התותים');
  scene.innerHTML='<h1 class="farm-sr">גינת התותים של פופה</h1><aside class="garden-guide" aria-label="הוראות קצרות"><img id="farm-guide-art" alt=""><div><h2>מה עושים?</h2><p id="farm-instruction"></p></div></aside><div id="farm-camera" aria-label="מיקום בגינה"></div><button type="button" id="farm-pan-previous" class="farm-pan" aria-label="לערוגה הקודמת">‹</button><button type="button" id="farm-pan-next" class="farm-pan" aria-label="לערוגה הבאה">›</button><div class="farm-plots" aria-label="ערוגות התותים"></div><nav class="farm-exits" aria-label="מקומות בגינה"><button type="button" id="farm-home" class="farm-hotspot" aria-label="חזרה הביתה דרך השער" title="הביתה"></button><a id="farm-kitchen" class="farm-hotspot" href="bakery.html" aria-label="למטבח האפייה דרך דלת הבקתה" title="למטבח עם מומו" hidden></a><button type="button" id="farm-fruit-game" class="farm-hotspot" aria-label="משחק תפיסת פירות בעץ" title="תופסים פירות בעץ"></button></nav><div class="farm-collection"><img alt="" id="farm-basket"><span id="farm-inventory"></span></div><p id="farm-message" class="farm-sr" role="status" aria-live="polite" hidden></p>';
  container.append(scene);
- const $=id=>scene.querySelector('#farm-'+id),buttons=new Map();let visible=false,timer,hintTimer,focus=0,watering,practice=false,practiceWatered=false,lastHint='';
+ const $=id=>scene.querySelector('#farm-'+id),buttons=new Map();let visible=false,timer,hintTimer,focus=0,watering,practice=false,practiceWatered=false,lastHint='',signEditor;
  function notify(text){if(!visible)return;$('message').textContent=text;$('message').hidden=false;clearTimeout(hintTimer);hintTimer=setTimeout(()=>{$('message').hidden=true;},4300);}
  const wateringGarden={snapshot(){const state=garden.snapshot();if(practice){state.enabled=!practiceWatered;state.plots[0]={...state.plots[0],stage:practiceWatered?'growing':'planted',seconds:0};}return state;},act(id){if(!practice)return garden.act(id);practiceWatered=true;return {practice:true,persisted:true};}};
  function startPractice(){watering.setVisible(false);practice=true;practiceWatered=false;lastHint='';render();setFocus(0);watering.setVisible(visible);notify('שתיל לתרגול: גררי את המשפך והשקי גם בצדדים.');}
@@ -21,7 +22,7 @@ export function mountStrawberryGarden({container,store,onAction,onHome,onFruitGa
   const button=document.createElement('button');button.type='button';button.className='farm-plot';button.dataset.plot=plot.id;
   const artwork=document.createElement('span');artwork.className='farm-art';
   const plant=new Image(),fruit=new Image();for(const img of [plant,fruit]){img.alt='';img.draggable=false;artwork.append(img);}plant.className='farm-plant';fruit.className='farm-fruit';fruit.src=imageUrl('strawberry');button.append(artwork);
-  button.onclick=()=>{setFocus(index);try{const before=garden.snapshot().plots[index].stage,result=garden.act(plot.id);render();notify(result.persisted===false?'השמירה אינה זמינה — ההתקדמות כרגע זמנית.':garden.snapshot().complete?'הסל מלא! דלת הבקתה פתוחה למטבח.':before==='empty'?'השתיל באדמה. קחי את המשפך.':before==='planted'?`השקינו! התות יבשיל בעוד ${GROWTH_MS/1000} שניות.`:'תות נוסף לסל!');onAction?.({index,stage:before,complete:garden.snapshot().complete});}catch(error){notify(error.message);render();}};
+  button.onclick=()=>{setFocus(index);try{const before=garden.snapshot().plots[index].stage,result=garden.act(plot.id);render();notify(result.persisted===false?'השמירה אינה זמינה — ההתקדמות כרגע זמנית.':garden.snapshot().complete?'הסל מלא! השער משמאל מוביל למטבח.':before==='empty'?'השתיל באדמה. קחי את המשפך.':before==='planted'?`השקינו! התות יבשיל בעוד ${GROWTH_MS/1000} שניות.`:'תות נוסף לסל!');onAction?.({index,stage:before,complete:garden.snapshot().complete});}catch(error){notify(error.message);render();}};
   buttons.set(plot.id,{button,plant,fruit,artwork,index});scene.querySelector('.farm-plots').append(button);
  }
  function layout(){
@@ -34,7 +35,7 @@ export function mountStrawberryGarden({container,store,onAction,onHome,onFruitGa
    if(id==='home'){const sign=node.querySelector('.garden-door-sign');if(sign)sign.style.setProperty('--sign-shift',`${Math.min(0,width-8-px-w*scale*.82)}px`);}
   }
   $('pan-previous').hidden=!canPan||focus===0;$('pan-next').hidden=!canPan||focus===2;$('camera').hidden=!canPan;
-  watering?.layout();
+  watering?.layout();signEditor?.layout();
  }
  function render(){
   const state=wateringGarden.snapshot();scene.dataset.practice=String(practice);scene.dataset.complete=String(state.complete&&!practice);
@@ -53,8 +54,9 @@ export function mountStrawberryGarden({container,store,onAction,onHome,onFruitGa
  $('guide-art').src=new URL('../../assets/scenes/garden/ui/images/instruction-panel.png',import.meta.url).href;
  $('kitchen').innerHTML='<span class="garden-gate-sign"><img alt=""><span>למטבח</span></span>';
  $('kitchen').querySelector('img').src=new URL('../../assets/scenes/shops/props/17-storefronts/images/sign.png',import.meta.url).href;
+ signEditor=mountGardenSignEditor({scene,setFocus,onEditing(active){watering.setVisible(visible&&!active);door.reset();}});
  $('basket').src=imageUrl('basket');$('fruit-game').onclick=onFruitGame;
  scene.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.defaultPrevented){event.preventDefault();if(practice)endPractice();else onHome();}});
  const unsubscribe=store.subscribe(()=>{if(visible)render();}),refresh=()=>{if(visible)render();},resize=()=>{if(visible)layout();};window.addEventListener('resize',resize);window.addEventListener('storage',refresh);document.addEventListener('visibilitychange',refresh);
- return {setVisible(value){visible=value;if(!value){door.reset();practice=false;practiceWatered=false;clearTimeout(hintTimer);$('message').hidden=true;}scene.hidden=!value;watering.setVisible(value);clearInterval(timer);if(value){lastHint='';render();setFocus(focus);timer=setInterval(render,500);}},destroy(){door.destroy();clearTimeout(hintTimer);watering.destroy();window.removeEventListener('resize',resize);clearInterval(timer);unsubscribe();window.removeEventListener('storage',refresh);document.removeEventListener('visibilitychange',refresh);scene.remove();}};
+ return {setVisible(value){visible=value;if(!value){signEditor.close();door.reset();practice=false;practiceWatered=false;clearTimeout(hintTimer);$('message').hidden=true;}scene.hidden=!value;watering.setVisible(value);clearInterval(timer);if(value){lastHint='';render();setFocus(focus);timer=setInterval(render,500);}},destroy(){signEditor.destroy();door.destroy();clearTimeout(hintTimer);watering.destroy();window.removeEventListener('resize',resize);clearInterval(timer);unsubscribe();window.removeEventListener('storage',refresh);document.removeEventListener('visibilitychange',refresh);scene.remove();}};
 }
