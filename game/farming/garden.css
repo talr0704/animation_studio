@@ -84,3 +84,6 @@ button.harvest-pick{position:absolute;z-index:13;background:none;border:0;border
 @media(prefers-reduced-motion:reduce){.harvest-pick{animation:none}}
 
 .harvest-basket:focus-visible{outline:3px solid #fff4b4;border-radius:25%}
+
+.garden-harvest-practice{position:absolute;bottom:65px;left:14px;z-index:100;padding:9px 14px;border:1px solid #b88a61;border-radius:12px;background:#fff7e8;color:#513a2d;font:inherit;cursor:pointer}
+.editing-garden-signs .garden-harvest-practice{display:none}
