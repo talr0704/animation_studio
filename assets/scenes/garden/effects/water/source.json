@@ -1,0 +1,71 @@
+{
+  "source": "source-art/garden/effects/water-effects-sheet.png",
+  "parts": [
+    {
+      "id": "stream",
+      "rect": [
+        0,
+        0,
+        755,
+        1024
+      ],
+      "padding": 8,
+      "image": "images/stream.png"
+    },
+    {
+      "id": "drop-a",
+      "rect": [
+        824,
+        137,
+        959,
+        329
+      ],
+      "padding": 8,
+      "image": "images/drop-a.png"
+    },
+    {
+      "id": "drop-b",
+      "rect": [
+        1038,
+        185,
+        1187,
+        331
+      ],
+      "padding": 8,
+      "image": "images/drop-b.png"
+    },
+    {
+      "id": "drop-c",
+      "rect": [
+        1274,
+        177,
+        1417,
+        337
+      ],
+      "padding": 8,
+      "image": "images/drop-c.png"
+    },
+    {
+      "id": "splash",
+      "rect": [
+        922,
+        393,
+        1290,
+        659
+      ],
+      "padding": 8,
+      "image": "images/splash.png"
+    },
+    {
+      "id": "puddle",
+      "rect": [
+        960,
+        842,
+        1242,
+        954
+      ],
+      "padding": 8,
+      "image": "images/puddle.png"
+    }
+  ]
+}

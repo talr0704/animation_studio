@@ -32,4 +32,4 @@ def focus_plot(page,index):
    page.locator('#farm-pan-next' if current<index else '#farm-pan-previous').click();current=int(page.locator('.world').get_attribute('data-farm-plot'))
 
 def leave_garden(page):
- focus_plot(page,0);page.locator('#farm-home').click()
+ focus_plot(page,2);page.locator('#farm-home').click();page.clock.run_for(400)

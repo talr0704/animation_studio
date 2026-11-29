@@ -978,6 +978,30 @@
         "assets/scenes/achievements/props/coin/images/coin-edge.png",
         "assets/scenes/achievements/props/coin/images/sparkle.png"
       ]
+    },
+    {
+      "id": "garden.home-door",
+      "images": [
+        "assets/scenes/garden/props/home-door/images/closed.png",
+        "assets/scenes/garden/props/home-door/images/half-open.png"
+      ]
+    },
+    {
+      "id": "garden.instruction-panel",
+      "images": [
+        "assets/scenes/garden/ui/images/instruction-panel.png"
+      ]
+    },
+    {
+      "id": "garden.water-effects",
+      "images": [
+        "assets/scenes/garden/effects/water/images/stream.png",
+        "assets/scenes/garden/effects/water/images/drop-a.png",
+        "assets/scenes/garden/effects/water/images/drop-b.png",
+        "assets/scenes/garden/effects/water/images/drop-c.png",
+        "assets/scenes/garden/effects/water/images/splash.png",
+        "assets/scenes/garden/effects/water/images/puddle.png"
+      ]
     }
   ]
 }
