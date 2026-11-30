@@ -38,7 +38,7 @@ export function poseAt(clip,part,time){
  if(keys.some(k=>k.imageFrame!==undefined))pose.imageFrame=keys.slice(0,b).reverse().find(k=>k.imageFrame!==undefined)?.imageFrame;
  for(const name of ['scaleX','scaleY'])if(keys.some(k=>k[name]!==undefined))pose[name]=(a[name]??1)+((z[name]??1)-(a[name]??1))*t;return pose;
 }
-const poseCss=p=>`translate(${p.x}px, ${p.y}px) rotate(${p.rotation}deg)`+((p.scaleX!==undefined||p.scaleY!==undefined)?` scale(${p.scaleX??1}, ${p.scaleY??1})`:'');
+const poseCss=p=>`translate(${p.x}px, ${p.y}px) rotate(${p.rotation}deg) rotateY(${p.rotationY??0}deg) skewX(${p.skew??0}deg)`+((p.scaleX!==undefined||p.scaleY!==undefined)?` scale(${p.scaleX??1}, ${p.scaleY??1})`:'');
 export function partFrames(clip,part){
  const keys=clip.tracks.find(t=>t.part===part)?.keys??[{time:0,x:0,y:0,rotation:0}];
  const steps=Math.max(1,Math.ceil(clip.duration*60));
@@ -60,6 +60,7 @@ export function mountProp(container,rig,{assetUrl=path=>new URL('../'+path,impor
   motion.append(img);base.append(motion);nodes.set(p.id,{base,motion,img});
  }
  for(const p of rig.parts)(p.parent?nodes.get(p.parent).motion:container).append(nodes.get(p.id).base);
+ const sceneFrames=new WeakMap();
  const sprites=new Map();for(const p of rig.parts)for(const path of Object.values(p.images??{})){const image=new Image();image.src=assetUrl(path);sprites.set(path,image);}
- return {nodes,render(clip,time){for(const p of rig.parts){const pose=poseAt(clip,p.id,time),node=nodes.get(p.id);node.motion.style.transform=poseCss(pose);const path=p.images?.[pose.imageFrame]??p.image,url=assetUrl(path);if(node.img.src!==url)node.img.src=url;if(p.images)node.img.style.objectFit=path===p.image?'fill':'contain';}},ready:Promise.all([...nodes.values()].map(n=>n.img.decode()).concat([...sprites.values()].map(image=>image.decode())))};
+ const renderer={nodes,render(clip,time){for(const p of rig.parts){const pose=poseAt(clip,p.id,time),node=nodes.get(p.id);node.motion.style.transform=poseCss(pose);const scenePlayer=window.popaSceneAnimations;if(scenePlayer){let cached=sceneFrames.get(clip);if(!cached){cached=new Map();sceneFrames.set(clip,cached);}let frames=cached.get(p.id);if(!frames){frames=partFrames(clip,p.id).map(f=>{const a=poseAt(clip,p.id,f.offset*clip.duration);return {time:f.offset*clip.duration,x:a.x,y:a.y,rotation:a.rotation,scaleX:a.scaleX??1,scaleY:a.scaleY??1,opacity:1};});cached.set(p.id,frames);}const edited=scenePlayer.drive(node.motion,{name:rig.id+'.'+clip.id,duration:clip.duration,frames,time,preview:t=>renderer.render(clip,t)});if(edited){node.motion.style.transform=poseCss(edited);node.motion.style.opacity=edited.opacity;}}const path=p.images?.[pose.imageFrame]??p.image,url=assetUrl(path);if(node.img.src!==url)node.img.src=url;if(p.images)node.img.style.objectFit=path===p.image?'fill':'contain';}},ready:Promise.all([...nodes.values()].map(n=>n.img.decode()).concat([...sprites.values()].map(image=>image.decode())))};return renderer;
 }

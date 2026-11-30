@@ -25,3 +25,9 @@ test('one supporting catch line, movement limits, increasing difficulty and a ti
  const h=await round();h.step(.05,100,900);assert.ok(h.player<=.5+600/900*.05);
  for(let i=0;i<100;i++)h.step(.05,100,900);assert.ok(h.player<=.93);
 });
+
+test('authored canvas positions are also used by the catch line',async()=>{
+ const game=await round();game.spawnIn=100;falling(game);game.objects[0].y=.1;
+ game.sampleMotion=()=>({x:0,y:.85*941,rotation:0,scaleX:1,scaleY:1,opacity:1});
+ const events=game.step(.01,.5,900);assert.equal(events[0].type,'catch');assert.equal(game.catches,1);assert.equal(game.objects.length,0);
+});

@@ -8,7 +8,7 @@ export async function mountLayeredCharacter(container,{assemblyUrl,expectedId,mo
  Object.assign(root.style,{position:'absolute',left:'0',top:'0',width:canvas.width+'px',height:canvas.height+'px',transformOrigin:'0 0',pointerEvents:'none'});
  const names=new Set(),loads=[],nodes=new Map();
  const motionRoot=motionRig?document.createElement('span'):root;
- if(motionRig){Object.assign(motionRoot.style,{position:'absolute',inset:'0',pointerEvents:'none'});root.append(motionRoot);}
+ if(motionRig){motionRoot.dataset.motionPart='robot';Object.assign(motionRoot.style,{position:'absolute',inset:'0',pointerEvents:'none'});root.append(motionRoot);}
  for(const layer of layout.layersBackToFront){
   if(typeof layer.file!=='string'||!/^parts\/[a-z0-9_-]+\.png$/.test(layer.file)||names.has(layer.file))throw Error('חלק דמות לא תקין');names.add(layer.file);
   const sprites=layout.sprites.filter(sprite=>sprite.file===layer.file),size=sprites[0]?.displaySize;

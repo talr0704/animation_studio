@@ -65,6 +65,7 @@ export function createCatAnimations({ character, wrapper, groups, headFollowers,
   }
   function blinkLoop() {
     const blink = () => {
+      if(window.popaSceneAnimations?.active){later(blink,3000);return;}
       expressions.overrideEyes('sleep');
       later(() => expressions.overrideEyes(null), 110);
       later(blink, 3000);
@@ -82,13 +83,13 @@ export function createCatAnimations({ character, wrapper, groups, headFollowers,
     const token = generation;
     const clip = POPA_CLIPS[name];
     expressions.setExpression(clip.expression);
-    if (reduced()) return;
+    if (reduced() && !window.popaSceneAnimations?.active) return;
     try {
       const first = new Map();
       for (const [track, poses] of Object.entries(clip.tracks)) {
         for (const element of targets[track]) first.set(element, poseTransform(poses[0]));
       }
-      if (wasRunning || clip.posed) await transition(previous, first);
+      if ((wasRunning || clip.posed) && !window.popaSceneAnimations?.active) await transition(previous, first);
       if (generation !== token) return;
       if (clip.closedEyes) {
         expressions.overrideEyes('sleep');

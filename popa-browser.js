@@ -1,4 +1,4 @@
-import { createCatAnimations } from './cat-animations.js';
+import { createCatAnimations } from './cat-animations.js?v=scene1';
 import { createCatExpressions } from './cat-expressions.js';
 import { POPA_CLIPS } from './popa-clips.js';
 
@@ -45,12 +45,12 @@ export async function createPopa(mount, { scale = 1, autoplay = 'idle', label = 
       const name = file.replace('.png', '');
       const sprite = sprites.get(layer.file);
       const [width, height] = sprite.displaySize ?? sprite.artworkSize.map(v => v + layout.transparentPadding * 2);
-      const outer = document.createElement('div'); outer.className = 'cat-group cat-layer';
+      const outer = document.createElement('div'); outer.className = 'cat-group cat-layer';outer.dataset.sceneMotion='layer-'+name;
       outer.style.zIndex = layer.zIndex ?? index;
-      const body = document.createElement('div'); body.className = 'cat-group cat-body-motion';
+      const body = document.createElement('div'); body.className = 'cat-group cat-body-motion';body.dataset.sceneMotion='body-'+name;
       body.style.transformOrigin = '230px 415px';
-      const head = document.createElement('div'); head.className = 'cat-group cat-head-motion';
-      const group = document.createElement('div'); group.className = 'cat-group';
+      const head = document.createElement('div'); head.className = 'cat-group cat-head-motion';head.dataset.sceneMotion='head-'+name;
+      const group = document.createElement('div'); group.className = 'cat-group';group.dataset.sceneMotion='part-'+name;
       group.style.transformOrigin = `${layer.pivotX ?? layer.centerX}px ${layer.pivotY ?? layer.centerY - height * .3}px`;
       const image = document.createElement('img');
       image.className = 'cat-part'; image.dataset.sprite = name; image.alt = ''; image.draggable = false;
@@ -92,6 +92,7 @@ export async function createPopa(mount, { scale = 1, autoplay = 'idle', label = 
         root.remove(); mounts.delete(mount);
       },
     };
+    if(window.popaSceneAnimations)for(const name of controller.clips)window.popaSceneAnimations.registerAction('popa:'+mount.id+':'+name,'פופה — '+(POPA_CLIPS[name].name??name),()=>{motion.stop({immediate:true});controller.play(name);});
     character.dataset.ready = 'true';
     if (autoplay) await controller.play(autoplay);
     character.dispatchEvent(new CustomEvent('popa:ready', { bubbles: true }));

@@ -45,26 +45,30 @@ export function createMomoPlayer(view,{clips,face,reducedMotion=matchMedia('(pre
  const base=baseMotionPoses(view.layout),parts=Object.keys(base);validateMomoAnimations(clips,parts);
  const tracks=new Map(Object.entries(clips).map(([id,clip])=>[id,new Map(parts.map(part=>[part,clip.keyframes.filter(k=>k.part===part).sort((a,b)=>a.time-b.time)]))]));
  let action='idle',then=null,start=0,elapsed=0,raf=0,visible=false,destroyed=false,pose={...base};
- const transform=p=>`translate(${p.x}px, ${p.y}px) rotate(${p.rotate}deg) scale(${p.scaleX}, ${p.scaleY})`;
+ const sceneSources=new Map();
+ const transform=p=>`translate(${p.x}px, ${p.y}px) rotate(${p.rotate}deg) rotateY(${p.rotationY??0}deg) skewX(${p.skew??0}deg) scale(${p.scaleX}, ${p.scaleY})`;
  function render(time){
   const clip=clips[action];pose=Object.fromEntries(parts.map(part=>[part,reducedMotion?{...base[part]}:sampleMotion(tracks.get(action).get(part),clip,time,base[part])]));
   for(const part of parts){const node=part==='robot'?view.motionRoot:view.nodes.get(part).group,p=pose[part];Object.assign(node.style,{transform:transform(p),transformOrigin:`${p.transformOriginX}% ${p.transformOriginY}%`,opacity:p.opacity});}
   for(const node of view.nodes.values())if(node.follower){const p=pose.head;Object.assign(node.follower.style,{transform:transform(p),transformOrigin:`${p.transformOriginX}% ${p.transformOriginY}%`,opacity:p.opacity});}
-  face.render(expressionAt(clip,reducedMotion?clip.duration*.4:time));view.root.dataset.action=action;view.root.dataset.motionTime=String(time);
+  const scenePlayer=window.popaSceneAnimations;if(scenePlayer)for(const part of parts){const node=part==='robot'?view.motionRoot:view.nodes.get(part).group,key=action+':'+part;let frames=sceneSources.get(key);if(!frames){const times=[...new Set([0,clip.duration,...clip.keyframes.filter(k=>k.part===part).map(k=>k.time),...Array.from({length:Math.ceil(clip.duration*30)},(_,i)=>i/30)])].filter(t=>t<=clip.duration).sort((a,b)=>a-b);frames=times.map(t=>{const p=sampleMotion(tracks.get(action).get(part),clip,t,base[part]);return {time:t,x:p.x,y:p.y,rotation:p.rotate,scaleX:p.scaleX,scaleY:p.scaleY,opacity:p.opacity};});sceneSources.set(key,frames);}const id=action,edited=scenePlayer.drive(node,{name:'momo.'+action,duration:clip.duration,loop:clip.loop,frames,time,preview:t=>{stopFrame();action=id;render(t);}});if(edited){node.style.transform=transform({...edited,rotate:edited.rotation});node.style.opacity=edited.opacity;if(part==='head')for(const child of view.nodes.values())if(child.follower){child.follower.style.transform=node.style.transform;child.follower.style.opacity=edited.opacity;}}}
+  face.render(expressionAt(clip,reducedMotion?clip.duration*.4:window.popaSceneAnimations?.active?window.popaSceneAnimations.time:time));view.root.dataset.action=action;view.root.dataset.motionTime=String(time);
  }
  function stopFrame(){cancelAnimationFrame(raf);raf=0;}
  function tick(now){
   if(!visible||destroyed||document.hidden)return;
-  const clip=clips[action];elapsed=Math.max(0,(now-start)/1000);const time=clip.loop?elapsed%clip.duration:Math.min(elapsed,clip.duration);render(time);
-  if(!clip.loop&&elapsed>=clip.duration){const next=then??'idle';then=null;play(next);return;}
+  const clip=clips[action],duration=window.popaSceneAnimations?.duration('momo.'+action,clip.duration)??clip.duration;elapsed=Math.max(0,(now-start)/1000);const time=clip.loop?elapsed%duration:Math.min(elapsed,duration);render(time);
+  if(!clip.loop&&elapsed>=duration){const next=then??'idle';then=null;play(next);return;}
   raf=requestAnimationFrame(tick);
  }
  function play(id,{next=null}={}){
   if(!Object.hasOwn(clips,id)||destroyed)return;stopFrame();action=id;then=next;elapsed=0;start=performance.now();render(0);
-  if(reducedMotion){const current=action;if(!clips[current].loop)queueMicrotask(()=>{if(!destroyed&&action===current)play(then??'idle');});}
+  if(reducedMotion&&!window.popaSceneAnimations?.active){const current=action;if(!clips[current].loop)queueMicrotask(()=>{if(!destroyed&&action===current)play(then??'idle');});}
   else if(visible&&!document.hidden)raf=requestAnimationFrame(tick);
  }
  function visibility(){stopFrame();if(visible&&!document.hidden&&!reducedMotion){start=performance.now()-elapsed*1000;raf=requestAnimationFrame(tick);}}
  document.addEventListener('visibilitychange',visibility);
- return {play,get action(){return action;},get poses(){return pose;},get clips(){return Object.keys(clips);},setVisible(value){visible=value;visibility();},destroy(){destroyed=true;stopFrame();document.removeEventListener('visibilitychange',visibility);}};
+ if(window.popaSceneAnimations)for(const id of Object.keys(clips))window.popaSceneAnimations.registerAction('momo:'+id,'מומו — '+(clips[id].name??id),()=>play(id));
+ let editorVisible=false;const sceneEdit=e=>{if(e.detail.active){editorVisible=visible;visible=false;stopFrame();}else{visible=editorVisible;start=performance.now();visibility();}};document.addEventListener('popa:scene-edit',sceneEdit);
+ return {play,get action(){return action;},get poses(){return pose;},get clips(){return Object.keys(clips);},setVisible(value){if(window.popaSceneAnimations?.active){editorVisible=value;visible=false;stopFrame();}else{visible=value;visibility();}},destroy(){document.removeEventListener('popa:scene-edit',sceneEdit);destroyed=true;stopFrame();document.removeEventListener('visibilitychange',visibility);}};
 }

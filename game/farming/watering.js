@@ -1,3 +1,4 @@
+import {renderedPoint} from '../../shared/scene-geometry.js';
 import {createWateringProgress} from './watering-progress.js';
 const waterArt=id=>new URL(`../../assets/scenes/garden/effects/water/images/${id}.png`,import.meta.url).href;
 const art=id=>new URL(`../../assets/scenes/garden/props/10-strawberry-garden/images/${id}.png`,import.meta.url).href;
@@ -12,6 +13,7 @@ export function mountWatering({scene,garden,plot,onPick,onRelease,onWatered,onMe
  scene.append(target,effects,tool);
  let active=false,available=false,held=false,pointer=null,keyboardPour=false,raf=0,last=0,x=0,y=0,dock={x:0,y:0},zoneRect,completed=false,sway,lastAnnouncement=-1,lastWidth=0,lastHeight=0;
  const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ let editorPreview=false;
  function place(){tool.style.left=x+'px';tool.style.top=y+'px';}
  function snapshot(){return progress.snapshot();}
  function refresh(){
@@ -21,16 +23,16 @@ export function mountWatering({scene,garden,plot,onPick,onRelease,onWatered,onMe
  function layout(){
   if(held&&(scene.clientWidth!==lastWidth||scene.clientHeight!==lastHeight))release();lastWidth=scene.clientWidth;lastHeight=scene.clientHeight;
   const sceneBox=scene.getBoundingClientRect(),box=plot.button.getBoundingClientRect(),artBox=plot.artwork.getBoundingClientRect();
-  const ground=artBox.bottom-sceneBox.top-8;
+  const adjusted=window.popaSceneAnimations?.hasPlacement(plot.plant),point=adjusted?renderedPoint(plot.plant,.5,1):null;const ground=(point?point.y:artBox.bottom)-sceneBox.top-8;
   const width=Math.min(240,Math.max(130,box.width*.66));
-  zoneRect={left:box.left-sceneBox.left+(box.width-width)/2,top:ground-18,width,height:58};
+  zoneRect={left:point?point.x-sceneBox.left-width/2:box.left-sceneBox.left+(box.width-width)/2,top:ground-18,width,height:58};
   Object.assign(target.style,{left:zoneRect.left+'px',top:zoneRect.top+'px',width:width+'px',height:'58px'});
   dock={x:Math.max(10,Math.min(scene.clientWidth-170,zoneRect.left-130)),y:Math.max(260,Math.min(scene.clientHeight-240,ground+100))};
-  if(!held){x=dock.x;y=dock.y;place();}
+  if(!held&&!editorPreview){x=dock.x;y=dock.y;place();}
  }
  function updateVisual(){const state=snapshot();target.style.setProperty('--wet',state.value);target.lastElementChild.setAttribute('aria-valuenow',Math.round(state.value*100));[...target.lastElementChild.children].forEach((drop,i)=>{drop.style.opacity=String(.2+state.zones[i]*.8);drop.dataset.filled=String(state.zones[i]>=.999);});}
  function stopEffects(){stream.hidden=splash.hidden=true;tool.dataset.pouring='false';target.dataset.pouring='false';sway?.cancel();sway=null;}
- function release(){const wasHeld=held;held=false;keyboardPour=false;pointer=null;cancelAnimationFrame(raf);raf=0;stopEffects();tool.dataset.held='false';x=dock.x;y=dock.y;place();if(wasHeld)onRelease?.();}
+ function release(){editorPreview=false;const wasHeld=held;held=false;keyboardPour=false;pointer=null;cancelAnimationFrame(raf);raf=0;stopEffects();tool.dataset.held='false';x=dock.x;y=dock.y;place();if(wasHeld)onRelease?.();}
  function begin(){if(!available||held)return;held=true;tool.dataset.held='true';last=performance.now();onPick?.();raf=requestAnimationFrame(tick);}
  function flow(tip,ground){
   const height=Math.max(20,ground-tip.y),width=Math.min(50,Math.max(25,height*.35));
@@ -42,7 +44,7 @@ export function mountWatering({scene,garden,plot,onPick,onRelease,onWatered,onMe
   if(!held||!available||document.hidden){release();return;}
   const dt=Math.min((now-last)/1000,.08);last=now;
   // Position of the illustrated spout after a 32-degree tilt around the handle.
-  const tip={x:x+146,y:y+87},ground=zoneRect.top+20;
+  const adjusted=window.popaSceneAnimations?.hasPlacement(tool),actual=adjusted?renderedPoint(tool.querySelector('.can-spout'),.8,.187):null,bounds=adjusted?scene.getBoundingClientRect():null;const tip=actual?{x:actual.x-bounds.left,y:actual.y-bounds.top}:{x:x+146,y:y+87},ground=zoneRect.top+20;
   const inSoil=tip.x>=zoneRect.left&&tip.x<=zoneRect.left+zoneRect.width&&tip.y>=ground-180&&tip.y<=ground-18;
   const pouring=inSoil&&(pointer!==null||keyboardPour);
   tool.dataset.pouring=String(pouring);target.dataset.pouring=String(pouring);
@@ -73,5 +75,5 @@ export function mountWatering({scene,garden,plot,onPick,onRelease,onWatered,onMe
  tool.onkeyup=e=>{if(e.key===' '||e.key==='Enter'){keyboardPour=false;stopEffects();}};tool.onblur=()=>{if(pointer===null)release();};
  const pause=()=>{if(document.hidden)release();};document.addEventListener('visibilitychange',pause);window.addEventListener('blur',release);
  updateVisual();
- return {refresh,layout,setVisible(value){active=value;if(!value){release();stream.hidden=splash.hidden=true;progress.reset();completed=false;lastAnnouncement=-1;updateVisual();}refresh();},destroy(){release();document.removeEventListener('visibilitychange',pause);window.removeEventListener('blur',release);tool.remove();target.remove();effects.remove();}};
+ return {refresh,layout,cancel:release,preview(){release();layout();x=zoneRect.left+zoneRect.width/2-146;y=zoneRect.top-157;place();editorPreview=true;tool.dataset.pouring='true';flow({x:x+146,y:y+87},zoneRect.top+18);sway=plot.plant.animate([{rotate:'-1.5deg'},{rotate:'1.5deg'},{rotate:'-1.5deg'}],{duration:900,iterations:Infinity,easing:'ease-in-out'});},setVisible(value){active=value;if(!value){release();stream.hidden=splash.hidden=true;progress.reset();completed=false;lastAnnouncement=-1;updateVisual();}refresh();},destroy(){release();document.removeEventListener('visibilitychange',pause);window.removeEventListener('blur',release);tool.remove();target.remove();effects.remove();}};
 }

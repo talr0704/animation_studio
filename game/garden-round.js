@@ -23,7 +23,7 @@ export class GardenRound {
     }
     for (const object of this.objects) {
       if (object.gone) continue;
-      const before = object.y; object.y += object.speed * dt;
+      const before = object.y;if(this.sampleMotion){object.age=(object.age??0)+dt;object.baseX??=object.x;const pose=this.sampleMotion(object,object.age);if(pose){object.x=object.baseX+pose.x/1672;object.y=pose.y/941;object.visualPose=pose;}else{object.y+=object.speed*dt;delete object.visualPose;}}else object.y += object.speed * dt;
       if (before < .84 && object.y >= .84 && Math.abs(object.x - this.player) <= 47 / width) {
         object.gone = true;
         if (object.type === 'rain') {

@@ -1,7 +1,7 @@
-import {mountHarvesting} from './harvesting.js?v=2';
-import {mountGardenSignEditor} from './sign-editor.js?v=3';
+import {mountHarvesting} from './harvesting.js?v=scene3';
+import {mountGardenSignEditor} from './sign-editor.js?v=4';
 import {mountGardenDoor} from './door.js?v=placement3';
-import {mountWatering} from './watering.js?v=water-art3';
+import {mountWatering} from './watering.js?v=water-art4';
 import {gardenGeometry} from './layout.js?v=scene2';
 import {createStrawberryGarden,GROWTH_MS} from './strawberries.js';
 const imageUrl=id=>new URL(`../../assets/scenes/garden/props/10-strawberry-garden/images/${id}.png`,import.meta.url).href;
@@ -59,6 +59,7 @@ export function mountStrawberryGarden({container,store,onAction,onHome,onFruitGa
  harvesting=mountHarvesting({scene,garden:wateringGarden,plot:buttons.values().next().value,onMessage:notify,onHarvested(result){render();if(result.practice){notify('התות בסל התרגול! אפשר לקטוף שוב בלי לשנות את השמירה.');return;}notify(result.persisted===false?'התות בסל! ההתקדמות כרגע זמנית.':'התות בסל!');onAction?.({index:0,stage:'ready',complete:garden.snapshot().complete});}});
  const harvestToggle=document.createElement('button');harvestToggle.type='button';harvestToggle.className='garden-harvest-practice';harvestToggle.textContent='תרגול קטיף';harvestToggle.setAttribute('aria-pressed','false');scene.append(harvestToggle);
  harvestToggle.onclick=()=>{if(harvestPractice){endPractice();return;}harvesting.cancel();watering.setVisible(false);practice=false;practiceWatered=false;harvestPractice=true;practiceBerries=0;setFocus(0);lastHint='';render();harvesting.setVisible(visible);};
+ if(window.popaSceneAnimations){window.popaSceneAnimations.registerAction('garden:harvest','גינה — קטיף לסל',()=>{scene.classList.remove('editing-garden-signs');delete scene.dataset.signPreview;if(!harvestPractice)harvestToggle.onclick();harvesting.preview('deposit');});window.popaSceneAnimations.registerAction('garden:return','גינה — תות חוזר לשיח',()=>{scene.classList.remove('editing-garden-signs');delete scene.dataset.signPreview;if(!harvestPractice)harvestToggle.onclick();harvesting.preview('return');});window.popaSceneAnimations.registerAction('garden:water','גינה — השקיה ועלים',()=>{scene.classList.remove('editing-garden-signs');delete scene.dataset.signPreview;startPractice();watering.preview();});window.popaSceneAnimations.registerAction('garden:door','גינה — דלת פתוחה',()=>{setFocus(2);scene.dataset.signPreview='open';scene.classList.add('editing-garden-signs');});document.addEventListener('popa:scene-edit',e=>{if(e.detail.active){signEditor.close();watering.cancel();harvesting.cancel();}else{if(practice||harvestPractice)endPractice();scene.classList.remove('editing-garden-signs');delete scene.dataset.signPreview;}});}
  $('fruit-game').onclick=onFruitGame;
  scene.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.defaultPrevented){event.preventDefault();if(practice||harvestPractice)endPractice();else onHome();}});
  const unsubscribe=store.subscribe(()=>{if(visible)render();}),refresh=()=>{if(visible)render();},resize=()=>{if(visible)layout();};window.addEventListener('resize',resize);window.addEventListener('storage',refresh);document.addEventListener('visibilitychange',refresh);

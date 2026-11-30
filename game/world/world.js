@@ -1,5 +1,5 @@
 import {progressStore,readProfile,actionId} from '../progress/store.js?v=3';
-import {createPopa} from '../../popa-browser.js';
+import {createPopa} from '../../popa-browser.js?v=scene1';
 import {createWardrobe} from '../wardrobe.js?v=world-art10';
 const $=id=>document.getElementById(id),root=new URL('../../',import.meta.url);
 const locations={shops:'הרחוב והחנויות',bakery:'מטבח האפייה',tailor:'סטודיו התפירה',wardrobe:'בגדים חדשים',post:'בית הדואר', 'home-care':'טיפול בבית',party:'מסיבת תותים',achievements:'תגים ומטבעות',garden:'כלי הגינה'};
@@ -25,6 +25,7 @@ function render(){
  const button=document.createElement('button');button.type='button';button.dataset.object=item.id;button.setAttribute('aria-label',names[part.id]??'פריט מאויר');button.setAttribute('aria-pressed',String(editing&&selected===item.id));
  Object.assign(button.style,{left:(left+item.x/100*1400*scale)+'px',top:(top+item.y/100*750*scale)+'px',width:item.width*scale+'px',height:item.width*scale*part.size[1]/part.size[0]+'px',zIndex:item.layer,transform:`translate(-50%,-50%) rotate(${item.rotation}deg)`});
  const img=new Image();img.src=new URL(item.asset,root);img.alt='';button.append(img);
+ window.popaSceneAnimations?.registerAction('world:object:'+scene+':'+part.id,(names[part.id]??'פריט מאויר')+' — תגובה',()=>{button.animate([{filter:'brightness(1)'},{filter:'brightness(1.12)'},{filter:'brightness(1)'}],{duration:350});});
  button.onclick=()=>{selected=item.id;if(editing){inspect();for(const b of $('objects').children)b.setAttribute('aria-pressed',String(b===button));}else if(scene==='shops'&&['bakery-front','tailor-front'].includes(part.id))part.id==='bakery-front'?location.assign('bakery.html'):navigate('tailor');else{popa.play('curious');button.animate([{filter:'brightness(1)'},{filter:'brightness(1.12)'},{filter:'brightness(1)'}],{duration:350});message(names[part.id]??'בחרת פריט מהאיורים שהעלית. אפשר לסדר אותו במצב סידור הפריטים.');}};
  button.onpointerdown=e=>{if(!editing)return;selected=item.id;inspect();const start={x:e.clientX,y:e.clientY,ix:item.x,iy:item.y};button.setPointerCapture(e.pointerId);button.onpointermove=e=>{item.x=Math.max(2,Math.min(98,start.ix+(e.clientX-start.x)/(1400*scale)*100));item.y=Math.max(3,Math.min(95,start.iy+(e.clientY-start.y)/(750*scale)*100));button.style.left=(left+item.x/100*1400*scale)+'px';button.style.top=(top+item.y/100*750*scale)+'px';};button.onpointerup=()=>{button.onpointermove=null;save();};};
  $('objects').append(button);
@@ -40,7 +41,7 @@ function shelf(){
  $('fitting').hidden=scene!=='wardrobe';
  if(scene==='wardrobe'){for(const look of wardrobe.entries.filter(l=>l.id.startsWith('uploaded-'))){const b=document.createElement('button');b.textContent='למדוד: '+look.label;b.onclick=async()=>{try{await wardrobe.wear(look.id);const result=progressStore.updateProfile(actionId('outfit'),state=>{state.outfit=look.id;});message(result.persisted?'הלבוש נשמר גם במשחק. אפשר להתאים אותו בסטודיו הבגדים.':'הלבוש מוצג כרגע. השמירה אינה זמינה בביקור הזה.');}catch{message('לא הצלחנו להציג את הלבוש.');}};$('items').prepend(b);}}
 }
-function navigate(id){if(!Object.hasOwn(locations,id))id='shops';scene=id;$('stage').dataset.scene=id;group=null;page=0;selected=null;$('title').textContent=locations[id];history.replaceState(null,'','?scene='+id);for(const b of $('locations').children)b.setAttribute('aria-current',String(b.dataset.scene===id));
+function navigate(id){if(!Object.hasOwn(locations,id))id='shops';document.body.dataset.motionWorld=id;scene=id;$('stage').dataset.scene=id;group=null;page=0;selected=null;$('title').textContent=locations[id];history.replaceState(null,'','?scene='+id+(new URLSearchParams(location.search).get('animationEdit')==='1'?'&animationEdit=1':''));for(const b of $('locations').children)b.setAttribute('aria-current',String(b.dataset.scene===id));
  let hasSaved=false;try{const saved=JSON.parse(localStorage.getItem(key()));hasSaved=Array.isArray(saved);objects=hasSaved?saved.filter(o=>catalog.groups.some(g=>g.parts.some(p=>p.asset===o.asset))&&['x','y','width','rotation','layer'].every(k=>Number.isFinite(o[k]))&&o.width>=40&&o.width<=650&&o.x>=0&&o.x<=100&&o.y>=0&&o.y<=100).slice(0,60):[];}catch{objects=[];}
  if(!hasSaved)initial();render();shelf();message(scene==='garden'?'כלי הגינה שלך. לגידול התותים במשימה חזרי הביתה ולחצי לגינה.':'בחרי אביזר מהמדף כדי לשלב אותו בסצנה. סידור נשמר בדפדפן.');}
 $('groups').onchange=()=>{group=$('groups').value;page=0;shelf();};$('previous').onclick=()=>{page--;shelf();};$('next').onclick=()=>{page++;shelf();};$('arrange').onclick=()=>{editing=!editing;$('arrange').setAttribute('aria-pressed',String(editing));render();};

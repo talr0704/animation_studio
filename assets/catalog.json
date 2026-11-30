@@ -28,11 +28,15 @@
   "scenes": [
     {
       "id": "home",
-      "assembly": "assets/scenes/home/furniture/layout.json"
+      "assembly": "assets/scenes/home/furniture/layout.json",
+      "sceneMotion": "assets/scenes/home/animations/in-scene.json",
+      "animationEditor": "game.html?animationEdit=1"
     },
     {
       "id": "salon",
-      "assembly": "assets/scenes/salon/assembly.json"
+      "assembly": "assets/scenes/salon/assembly.json",
+      "sceneMotion": "assets/scenes/salon/animations/in-scene.json",
+      "animationEditor": "salon.html?animationEdit=1"
     },
     {
       "id": "garden",
@@ -45,11 +49,20 @@
         "assets/scenes/garden/orange.svg",
         "assets/scenes/garden/rain.svg",
         "assets/scenes/garden/background/sunny-garden.png"
-      ]
+      ],
+      "sceneMotion": "assets/scenes/garden/animations/in-scene.json",
+      "animationEditor": "game.html?gardenEditor=1&animationEdit=1"
     },
     {
       "id": "manicure",
-      "assembly": "assets/scenes/manicure/assembly.json"
+      "assembly": "assets/scenes/manicure/assembly.json",
+      "sceneMotion": "assets/scenes/manicure/animations/in-scene.json",
+      "animationEditor": "manicure.html?animationEdit=1"
+    },
+    {
+      "id": "bakery",
+      "sceneMotion": "assets/scenes/bakery/animations/in-scene.json",
+      "animationEditor": "bakery.html?animationEdit=1"
     }
   ],
   "props": [
