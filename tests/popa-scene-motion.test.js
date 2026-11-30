@@ -28,3 +28,24 @@ test('native easing is sampled into editable poses without losing the source cur
  const expected=easeProgress(.25,'ease-in-out')*100;assert.ok(Math.abs(sampleFrames(frames,.25).x-expected)<.01);assert.ok(expected<25);
  assert.equal(frames[0].time,0);assert.equal(frames.at(-1).time,1);assert.ok(frames.length<=500);
 });
+
+test('editing an authored key changes the surrounding motion smoothly and keeps the original easing',async()=>{
+ const {editableFrames}=await import('../shared/scene-motion-data.js');
+ const original=[{time:0,...identity()},{time:.5,...identity(),rotation:30},{time:1,...identity()}];
+ const source={duration:1,frames:sampleEasedMotion(original,['ease-in-out','ease-in-out','linear'],1)};
+ const frames=editableFrames(undefined,source,[0,.5,1]);assert.equal(frames.length,3);
+ const clip={duration:1,frames,reference:structuredClone(source),corrections:true};
+ assert.ok(Math.abs(responsivePose(clip,source,.2).rotation-sampleFrames(source.frames,.2).rotation)<.0001);
+ clip.frames[1].x=40;
+ assert.equal(responsivePose(clip,source,.25).x,20);
+ assert.equal(responsivePose(clip,source,.75).x,20);
+ assert.equal(responsivePose(clip,source,.5).x,40);
+});
+test('legacy dense drafts expose source keys and edited keys instead of hundreds of samples',async()=>{
+ const {editableFrames}=await import('../shared/scene-motion-data.js');
+ const frames=Array.from({length:11},(_,i)=>({time:i/10,...identity(),x:i*10}));
+ const source={duration:1,frames},legacy={duration:1,frames:structuredClone(frames),reference:structuredClone(source)};legacy.frames[4].x+=8;
+ assert.deepEqual(editableFrames(legacy,source,[0,1]).map(f=>f.time),[0,.4,1]);
+ const deleted={duration:1,frames:[frames[0],frames.at(-1)],reference:structuredClone(source),corrections:false};
+ assert.equal(editableFrames(deleted,source,[0,.5,1]).length,2);
+});

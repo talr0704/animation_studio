@@ -4,7 +4,7 @@ import {createPopa} from '../../popa-browser.js?v=scene1';
 import {createWardrobe} from '../wardrobe.js?v=uploaded-world7';
 import {mountLayeredCharacter} from '../../shared/layered-character.js?v=momo-motion1';
 import {mountMomoExpressions} from '../../shared/momo-expressions.js?v=larger-eyes2';
-import {createMomoPlayer} from '../../shared/momo-motion.js?v=scene1';
+import {createMomoPlayer} from '../../shared/momo-motion.js?v=timeline2';
 const actorScale=()=>innerHeight<520?.12:innerWidth<700?.17:.30;
 const $=id=>document.getElementById(id),root=new URL('../../',import.meta.url),recipe=createBakery({store:progressStore});
 let popa,wardrobe,momo,view,timer,unsubscribe,dragging=false,editorPreview=null;

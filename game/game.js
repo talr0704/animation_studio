@@ -1,14 +1,14 @@
 import {mountStrawberryGarden} from './farming/garden.js?v=illustrated16';
-import {mountFirstMeeting} from './story/first-meeting.js?v=in-scene1';
+import {mountFirstMeeting} from './story/first-meeting.js?v=timeline2';
 import {progressStore, readProfile, actionId} from './progress/store.js?v=3';
 import {roomBaseScale} from './room-scale.js';
 import {loadPropAppearance} from '../shared/prop-appearance.js?v=2';
-import { startFurnitureSession } from './furniture-session.js?v=scene1';
+import { startFurnitureSession } from './furniture-session.js?v=timeline2';
 import { validateFurnitureInteraction } from '../shared/furniture-interaction.js?v=2';
 import { FLOOR_START, FLOOR_ITEMS, floorBounds, nearestFree, walkable, roomPath, slideStep, constrainFloorFurniture } from './room-navigation.js';
 import { createWardrobe } from './wardrobe.js?v=uploaded-world7';
 import { mountRoomEditor } from './room-editor.js?v=published-room2';
-import {mountProp} from '../shared/prop-rig.js?v=scene1';
+import {mountProp} from '../shared/prop-rig.js?v=timeline2';
 import { createPopa } from '../popa-browser.js?v=scene1';
 import { POPA_CLIPS } from '../popa-clips.js';
 import { GardenRound } from './garden-round.js';

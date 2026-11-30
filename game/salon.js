@@ -2,7 +2,7 @@ import {progressStore, readProfile, actionId} from './progress/store.js?v=3';
 progressStore.initialize();
 let salonRewardId=actionId('salon');
 import {loadPropAppearance} from '../shared/prop-appearance.js?v=2';
-import {mountProp,validateProp,validateClip,partFrames} from '../shared/prop-rig.js?v=scene1';
+import {mountProp,validateProp,validateClip,partFrames} from '../shared/prop-rig.js?v=timeline2';
 import { SalonRound,HAIR_PARTS,LENGTHS,CARE_CELLS } from './salon-round.js';
 import { readAlbum,recordVisit,unlocked,UNLOCKS } from './salon-progress.js';
 const $=id=>document.getElementById(id);
