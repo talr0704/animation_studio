@@ -1,4 +1,4 @@
-import {mountHarvesting} from './harvesting.js?v=scene3';
+import {mountHarvesting} from './harvesting.js?v=scene4';
 import {mountGardenSignEditor} from './sign-editor.js?v=4';
 import {mountGardenDoor} from './door.js?v=placement3';
 import {mountWatering} from './watering.js?v=water-art4';

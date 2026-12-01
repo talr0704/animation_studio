@@ -9,7 +9,17 @@ export function mountHarvesting({scene,garden,plot,onHarvested,onMessage}){
  let visible=false,phase='idle',drag=null,position={x:0,y:0},home=null,animation=null,finishTimer=0,generation=0,suppressClick=false;
  const ready=()=>visible&&!scene.classList.contains('editing-garden-signs')&&scene.dataset.practice!=='true'&&garden.snapshot().enabled&&garden.snapshot().plots[0].stage==='ready'&&!plot.button.hidden;
  const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
- function filled(){const count=Math.min(3,Math.max(0,garden.snapshot().strawberries-(phase==='depositing'?1:0))),holder=basket.querySelector('.harvest-filled');holder.replaceChildren();for(let i=0;i<count;i++){const img=new Image();img.src=art('strawberry');img.alt='';img.style.setProperty('--fruit-slot',i);holder.append(img);}basket.querySelector('#farm-inventory').textContent=String(garden.snapshot().strawberries);basket.setAttribute('aria-label',`סל תותים, ${garden.snapshot().strawberries} תותים${phase==='held'?' — לחצי Enter להנחת התות':''}`);}
+ function filled(){
+  const total=garden.snapshot().strawberries,count=Math.min(3,total),holder=basket.querySelector('.harvest-filled');
+  holder.replaceChildren();
+  for(let i=0;i<count;i++){
+   const img=new Image();img.src=art('strawberry');img.alt='';
+   if(phase==='depositing'&&i===count-1)img.dataset.landing='';
+   holder.append(img);
+  }
+  basket.querySelector('#farm-inventory').textContent=String(total);
+  basket.setAttribute('aria-label',`סל תותים, ${total} תותים${phase==='held'?' — לחצי Enter להנחת התות':''}`);
+ }
  function refresh(){fruit.hidden=!ready()||phase==='depositing';fruit.style.opacity=phase==='idle'?'1':'0';plot.fruit.style.opacity=ready()?'0':'';filled();}
  function layout(){
   if(visible){const bounds=scene.getBoundingClientRect(),plant=plot.plant.getBoundingClientRect(),size=basket.getBoundingClientRect();Object.assign(basket.style,{left:Math.max(15,Math.min(bounds.width-size.width-20,plant.right-bounds.left+20))+'px',top:Math.max(0,Math.min(bounds.height-size.height-85,plant.bottom-bounds.top+45))+'px',right:'auto',bottom:'auto'});}
@@ -28,13 +38,23 @@ export function mountHarvesting({scene,garden,plot,onHarvested,onMessage}){
   if(phase!=='held'||!ready())returnHome();else{
    phase='depositing';drag=null;basket.dataset.accept='false';const current=++generation;
    try{const result=garden.act(garden.snapshot().plots[0].id);if(result.applied===false){cancel();return;}onHarvested(result);}catch(error){cancel();onMessage(error.message);return;}
-   const s=scene.getBoundingClientRect(),r=basket.getBoundingClientRect(),x=r.left-s.left+r.width*.4,y=r.top-s.top+r.height*.4;
-   const startX=position.x,startY=position.y;
-   // Reparent the berry between basket back and front so its landing is occluded by the rim.
-   basket.append(flying);flying.classList.add('in-basket');point(startX-(r.left-s.left),startY-(r.top-s.top));
    const finish=()=>{if(current!==generation)return;cancel();onMessage('התות בסל! אפשר לטפל בערוגה הבאה.');};
-   if(reduced()){finish();return;}
-   animation=flying.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${x-startX}px,${y-startY}px) scale(.65)`}],{duration:300,easing:'ease-in'});animation.onfinish=finish;if(!window.popaSceneAnimations?.active)finishTimer=setTimeout(finish,Number(animation.effect.getTiming().duration));
+   const slot=basket.querySelector('[data-landing]');
+   if(reduced()||!slot){finish();return;}
+
+   const s=scene.getBoundingClientRect(),r=basket.getBoundingClientRect();
+   const startX=position.x-(r.left-s.left),startY=position.y-(r.top-s.top);
+   const scale=slot.offsetWidth/home.width;
+   const x=slot.offsetLeft+(slot.offsetWidth-home.width)/2;
+   const y=slot.offsetTop+(slot.offsetHeight-home.height)/2;
+   const tilt=getComputedStyle(slot).getPropertyValue('--fruit-tilt').trim()||'0deg';
+   // The moving berry and its final slot share the same illustrated rim.
+   basket.append(flying);flying.classList.add('in-basket');point(startX,startY);
+   animation=flying.animate([
+    {transform:'translate(0,0) rotate(0deg) scale(1)'},
+    {transform:`translate(${x-startX}px,${y-startY}px) rotate(${tilt}) scale(${scale})`}
+   ],{duration:300,easing:'ease-out',fill:'forwards'});
+   animation.onfinish=finish;if(!window.popaSceneAnimations?.active)finishTimer=setTimeout(finish,Number(animation.effect.getTiming().duration));
   }
  }
  fruit.onpointerdown=event=>{if(event.button!==0||!pick())return;event.preventDefault();suppressClick=true;drag={id:event.pointerId,offsetX:event.clientX-fruit.getBoundingClientRect().left,offsetY:event.clientY-fruit.getBoundingClientRect().top};fruit.setPointerCapture(event.pointerId);};
