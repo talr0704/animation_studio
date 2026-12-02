@@ -27,10 +27,10 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
 }
 #tailor-shop {
   isolation: isolate; position: relative; width: 100%; height: 100svh; overflow: clip; direction: ltr;
-  --room: url('../../assets/scenes/tailor/background/sewing-shop.webp');
+  --room: url('../../assets/scenes/tailor/background/sewing-shop.webp?v=illustrated');
   --art-height: max(100svh, calc(100vw * 941 / 1672));
-  --table-edge: calc(var(--art-height) * .273);
-  --table-front: calc(var(--art-height) * .09);
+  --table-edge: calc(var(--art-height) * .225);
+  --table-front: calc(var(--art-height) * .088);
   background: #edc5bd var(--room) center bottom / cover no-repeat;
 }
 #tailor-shop::after {
