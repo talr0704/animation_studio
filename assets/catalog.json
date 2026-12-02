@@ -60,6 +60,12 @@
       "animationEditor": "manicure.html?animationEdit=1"
     },
     {
+      "id": "shops",
+      "background": "assets/scenes/shops/background/neighborhood.webp",
+      "sceneMotion": "assets/scenes/world/animations/shops.json",
+      "animationEditor": "world.html?scene=shops&animationEdit=1"
+    },
+    {
       "id": "bakery",
       "background": "assets/scenes/bakery/מטבח צבעוני עם משטח עץ מואר.png",
       "sceneMotion": "assets/scenes/bakery/animations/in-scene.json",
