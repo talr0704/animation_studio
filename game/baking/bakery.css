@@ -89,9 +89,9 @@ h1 { font-size: clamp(13px, 2vw, 19px); margin: 0; text-align: center; }
 }
 #momo {
   position: absolute;
-  left: 74%;
-  bottom: calc(var(--table-edge) - min(3vw, 5svh));
-  width: min(19%, 31svh);
+  left: 85%;
+  bottom: calc(var(--table-edge) - min(2.5vw, 4svh));
+  width: min(14%, 28svh);
   aspect-ratio: 440 / 475;
   z-index: 1;
 }
@@ -125,7 +125,7 @@ h1 { font-size: clamp(13px, 2vw, 19px); margin: 0; text-align: center; }
 #basket { --x: 18%; --y: 6%; --w: 14%; }
 #bowl { --x: 41%; --y: 5%; --w: 21%; }
 #oven { --x: 66%; --y: min(var(--counter-edge), 64%); --w: min(13%, 29svh); }
-#finish { --x: 82%; --y: 6%; --w: 17%; }
+#finish { --x: 81%; --y: 6%; --w: 17%; }
 #flour { --x: 55%; --y: 7%; --w: 8%; }
 #egg { --x: 62%; --y: 6%; --w: 7%; }
 #milk { --x: 69%; --y: 7%; --w: 8%; }
@@ -148,9 +148,11 @@ h1 { font-size: clamp(13px, 2vw, 19px); margin: 0; text-align: center; }
   white-space: nowrap;
 }
 .art { display: block; position: absolute; inset: 0; pointer-events: none; }
+/* Use a single horizontal inset so the image coordinates stay physical in RTL. */
 .art img, .pantry img {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -158,26 +160,62 @@ h1 { font-size: clamp(13px, 2vw, 19px); margin: 0; text-align: center; }
   user-select: none;
 }
 .art span { position: absolute; inset: 0; }
-.art span img { inset: auto; width: 20%; height: 28%; bottom: 30%; left: 25%; }
-.art span img:nth-child(2) { left: 44%; top: 33%; }
-.art span img:nth-child(3) { left: 60%; top: 42%; }
+.art span img {
+  inset: auto;
+  width: 15%;
+  height: auto;
+  left: 29%;
+  top: 48%;
+}
+.art span img:nth-child(2) { left: 43%; top: 43%; }
+.art span img:nth-child(3) { left: 56%; top: 49%; }
 #basket .art > img { top: 19%; height: 80%; }
-#basket-berries img { bottom: 36%; }
-#basket-berries img:nth-child(3) { top: 36%; }
-#bowl .art > img:first-child { top: 36%; height: 60%; }
-.art .bowl-front { top: 60%; height: 38%; z-index: 4; }
-#batter { width: 57%; height: 25%; left: 21%; top: 49%; }
-#whisk { height: 56%; width: 49%; left: 47%; top: 17%; z-index: 5; transform-origin: 55% 82%; }
-#oven-glow { width: 78%; height: 53%; left: 11%; top: 38%; }
-#oven-cake { width: 45%; height: 30%; left: 28%; top: 51%; }
-#oven-door { width: 83%; height: 61%; left: 3%; top: 33%; transform-origin: center bottom; }
-#oven-steam { width: 32%; height: 47%; left: 36%; top: -27%; }
-#plate { top: 48%; height: 49%; }
-#cake, #icing { width: 70%; height: 56%; left: 15%; top: 29%; }
-#icing { height: 44%; top: 26%; }
-#topping { width: 22%; height: 26%; left: 39%; top: 20%; }
-#box { height: 81%; top: 16%; z-index: 6; }
-#ribbon { z-index: 7; width: 42%; height: 38%; left: 29%; top: 18%; }
+#basket-berries img { top: 34%; }
+#basket-berries img:nth-child(2) { top: 31%; }
+#basket-berries img:nth-child(3) { top: 35%; }
+#bowl-berries img { width: 12%; top: 55%; }
+#bowl-berries img:nth-child(2) { top: 52%; }
+#bowl-berries img:nth-child(3) { top: 56%; }
+#bowl-berries[data-in-flight] img:last-child { opacity: 0; }
+#bowl .art > img:first-child { left: 9.5%; top: 36%; width: 81%; height: auto; }
+.art .bowl-front {
+  left: 9.5%;
+  top: 52.5%;
+  width: 81%;
+  height: 41%;
+  object-fit: fill;
+  z-index: 4;
+}
+#batter { width: 57%; height: auto; left: 21.5%; top: 55%; }
+#whisk {
+  width: 46%;
+  height: auto;
+  left: 41%;
+  top: 25%;
+  z-index: 3;
+  transform-origin: 81% 15%;
+}
+/* Bounds come from the opening in the oven artwork, in its square station. */
+#oven-glow { width: 73%; height: 44%; left: 13.5%; top: 42%; }
+#oven-cake { width: 43%; height: 28%; left: 28.5%; top: 56%; }
+#oven-door {
+  width: 81.3%;
+  height: 51.6%;
+  left: 9.35%;
+  top: 37.7%;
+  object-fit: fill;
+  transform-origin: center bottom;
+}
+#oven-steam { width: 32%; height: 47%; left: 34%; top: -27%; }
+
+/* Align the cake and its layers to the center and surface of the plate. */
+#plate, #cake, #icing, #topping, #box, #ribbon { top: auto; height: auto; }
+#plate { width: 90%; left: 5%; bottom: 1%; }
+#cake { width: 64%; left: 18%; bottom: 12%; }
+#icing { width: 65%; left: 17.5%; bottom: 19%; }
+#topping { width: 15%; left: 42.5%; bottom: 49%; }
+#box { width: 84%; left: 8%; bottom: 1%; z-index: 6; }
+#ribbon { width: 24%; left: 60%; bottom: 34%; z-index: 7; }
 #flying-berry {
   position: absolute;
   z-index: 5;
@@ -190,7 +228,7 @@ h1 { font-size: clamp(13px, 2vw, 19px); margin: 0; text-align: center; }
 @media (max-aspect-ratio: 1/1) {
   #kitchen { background-position: 61% bottom; }
   #kitchen::after { background-position: 61% bottom; }
-  #momo { left: 66%; width: min(30%, 22svh); }
+  #momo { left: 56%; width: min(29%, 22svh); }
   #oven { --x: 72%; --y: var(--counter-edge); --w: 23%; }
   #basket { --x: 12%; --w: 19%; }
   #bowl { --x: 36%; --w: 26%; }

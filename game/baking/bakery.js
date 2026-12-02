@@ -57,6 +57,7 @@ function clearMotions(){
  for(const animation of motions.values())animation.cancel();
  motions.clear();
  for(const id of transientIds)$(id).hidden=true;
+ delete $('bowl-berries').dataset.inFlight;
 }
 $('practice').onclick=()=>{
  if(window.popaSceneAnimations?.active)return;
@@ -80,30 +81,42 @@ function motion(id,frames,duration,{preview=false}={}){
   if(motions.get(id)!==animation)return;
   motions.delete(id);
   if(transientIds.includes(id))node.hidden=true;
+  if(id==='flying-berry')delete $('bowl-berries').dataset.inFlight;
  };
 }
 const reachTargets={
- berry:['basket',.54,.61,530],mix:['whisk',.66,.22,500],
+ berry:['basket',.54,.44,530],mix:['whisk',.81,.15,500],
  flour:['ingredient-flour',.65,.55,530],egg:['ingredient-egg',.57,.5,530],milk:['ingredient-milk',.72,.55,530],
  bake:['oven-door',.52,.23,680],take:['oven-door',.52,.23,680],
  decorate:['topping',.56,.42,420],pack:['ribbon',.6,.48,460]
 };
-function playAction(action,preview=false){
+function playAction(action,preview=false,berrySource){
  if(!preview&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const options={preview};
  if(action==='berry'){
   const berry=$('flying-berry');
   motions.get(berry.id)?.cancel();
   berry.hidden=false;
-  const start=$('basket').getBoundingClientRect(),end=berry.getBoundingClientRect();
-  const x=start.left+start.width*.5-end.left-end.width*.5;
-  const y=start.top+start.height*.55-end.top-end.height*.5;
-  const arc=kitchen.clientHeight*.13;
-  motion(berry.id,[
-   {transform:`translate(${x}px,${y}px) rotate(-24deg)`},
-   {transform:`translate(${x*.47}px,${y*.47-arc}px) rotate(22deg)`},
-   {transform:'translate(0,0) rotate(57deg)',opacity:0}
-  ],460,options);
+  const bowlBerries=$('bowl-berries');
+  const source=berrySource??$('basket-berries').lastElementChild?.getBoundingClientRect();
+  const destination=bowlBerries.lastElementChild?.getBoundingClientRect();
+  if(source&&destination){
+   const base=berry.getBoundingClientRect();
+   const center=(rect,axis)=>axis==='x'?rect.left+rect.width/2:rect.top+rect.height/2;
+   const startX=center(source,'x')-center(base,'x'),startY=center(source,'y')-center(base,'y');
+   const endX=center(destination,'x')-center(base,'x'),endY=center(destination,'y')-center(base,'y');
+   const arc=Math.min(kitchen.clientHeight*.09,Math.abs(endX-startX)*.35);
+   const startScale=source.width/base.width,endScale=destination.width/base.width;
+   bowlBerries.dataset.inFlight='';
+   motion(berry.id,[
+    {transform:`translate(${startX}px,${startY}px) scale(${startScale})`,offset:0},
+    {transform:`translate(${startX}px,${startY}px) scale(${startScale})`,offset:.52},
+    {transform:`translate(${(startX+endX)/2}px,${(startY+endY)/2-arc}px) rotate(24deg) scale(${(startScale+endScale)/2})`,offset:.72},
+    {transform:`translate(${endX}px,${endY}px) scale(${endScale})`,offset:1}
+   ],460,options);
+  }else{
+   berry.hidden=true;
+  }
  }
  if(action==='mix')motion('whisk',[{rotate:'-15deg'},{rotate:'20deg'},{rotate:'-15deg'}],500,options);
  if(action==='bake'||action==='take'){
@@ -135,7 +148,7 @@ function reach(action,options){
  const frames=[
   {transform:`translate(${x}px,0)`,offset:0},
   {transform:`translate(${x}px,${y}px) scaleY(${stretch})`,offset:.45},
-  {transform:`translate(${x+start.width*.045}px,${y+start.height*.025}px) scaleY(${stretch})`,offset:.66},
+  {transform:`translate(${x}px,${y}px) scaleY(${stretch})`,offset:.66},
   {transform:`translate(${x}px,0)`,offset:1}
  ];
  frames.sceneMotionName='הושטת כף · '+action;
@@ -144,13 +157,14 @@ function reach(action,options){
 function act(action){
  if(window.popaSceneAnimations?.active)return;
  const status=$('saved');
+ const berrySource=action==='berry'?$('basket-berries').lastElementChild?.getBoundingClientRect():null;
  try{
   const result=recipe.act(action);
   status.dataset.persisted=String(result.persisted);
   status.textContent=recipe!==storyRecipe?'':result.persisted?'ההתקדמות נשמרה':'השמירה אינה זמינה — ההתקדמות כרגע זמנית';
   render();
   momo.play(['decorate','pack','take'].includes(action)?'happy':'curious',{next:'idle'});
-  playAction(action);
+  playAction(action,false,berrySource);
  }catch(error){
   status.dataset.persisted='false';
   status.textContent=error.message;
