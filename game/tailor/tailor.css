@@ -31,27 +31,20 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
   display: grid; place-items: center;
   background: #edc5bd;
 }
-#tailor-shop::before {
-  position: absolute; inset: -32px; content: '';
-  background: var(--room) center / cover no-repeat;
-  filter: blur(28px) saturate(.7);
-  opacity: .72;
-}
 #tailor-room {
-  isolation: isolate; position: relative;
-  width: min(92vw, calc(86svh * 1672 / 941));
-  aspect-ratio: 1672 / 941;
-  border-radius: 12px;
-  overflow: clip;
+  isolation: isolate;
+  position: relative;
+  width: 100%;
+  height: 100%;
   container-type: inline-size;
-  --art-height: 100%;
-  --table-edge: calc(var(--art-height) * .212);
-  --table-front: calc(var(--art-height) * .039);
-  background: var(--room) center bottom / cover no-repeat;
+  --room-width: max(100%, calc(74svh * 1672 / 941));
+  --table-edge: 21.2%;
+  --table-front: 3.9%;
+  background: var(--room) center bottom / var(--room-width) 100% no-repeat;
 }
 #tailor-room::after {
   position: absolute; inset: 0; content: ''; pointer-events: none; z-index: 2;
-  background: var(--room) center bottom / cover no-repeat;
+  background: inherit;
   clip-path: inset(calc(100% - var(--table-edge)) 0 0);
 }
 #fitting-popa {
@@ -100,7 +93,6 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
 }
 
 @media (max-aspect-ratio: 1/1) {
-  #tailor-room { width: 100%; height: 76svh; aspect-ratio: auto; border-radius: 0; }
 
   #fitting-popa { left: 76%; bottom: calc(var(--table-edge) - 21px); }
   #sewing-machine { left: 43%; bottom: calc(var(--table-front) + 9%); }

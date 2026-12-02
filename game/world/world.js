@@ -1,7 +1,7 @@
 import {progressStore,readProfile,actionId} from '../progress/store.js?v=3';
 import {createPopa} from '../../popa-browser.js?v=scene1';
 import {createWardrobe} from '../wardrobe.js?v=world-art10';
-import {createStreet,STREET_WIDTH,STREET_HEIGHT} from './street.js?v=wide-view';
+import {createStreet,STREET_WIDTH,STREET_HEIGHT} from './street.js?v=full-scene';
 const $=id=>document.getElementById(id),root=new URL('../../',import.meta.url);
 const locations={shops:'הרחוב והחנויות',bakery:'מטבח האפייה',tailor:'סטודיו התפירה',wardrobe:'בגדים חדשים',post:'בית הדואר', 'home-care':'טיפול בבית',party:'מסיבת תותים',achievements:'תגים ומטבעות',garden:'כלי הגינה'};
 const names={'bed-frame':'ערוגה','watering-can':'משפך','strawberry':'תות','bowl':'קערה','whisk':'מטרפה','oven':'תנור','flour-bag':'קמח','egg':'ביצה','milk':'חלב','milk-jug':'כד חלב','fridge':'מקרר','door':'דלת','sponge':'בסיס עוגה','icing':'ציפוי','bakery-front':'מאפייה','tailor-front':'חנות תפירה','seed-bag':'זרעי תות','basket':'סל','apple':'תפוח','piping-bag':'שק זילוף','counter-frame':'ארונית מטבח','counter-top':'משטח עבודה','plant-grown':'שתיל תות','leaf':'עלה','flower':'פרח'};
