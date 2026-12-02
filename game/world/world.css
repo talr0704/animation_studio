@@ -3,3 +3,19 @@
 @media(max-height:520px){header{padding:3px 8px}header button,header a,nav button{min-height:36px;padding:5px 9px}nav{padding:3px 8px}.shelf{position:absolute;bottom:0;right:0;left:0;background:#fff7e8ee}#items{min-height:72px}#items img{height:36px}#items button{flex-basis:85px;font-size:10px}#stage{margin-bottom:128px}#status{font-size:11px;min-height:24px}#popa{left:1%}}
 
 #stage[data-scene=garden]{background:#b8d56d url('../../assets/scenes/garden/background/sunny-garden.png') center/contain no-repeat}
+#stage[data-scene=bakery] {
+  background: #e8b47d url('../../assets/scenes/bakery/מטבח צבעוני עם משטח עץ מואר.png') center / contain no-repeat;
+}
+[data-scene-editor-toggle-slot] .scene-motion-toggle {
+  position: static;
+  min-height: 44px;
+  box-shadow: none;
+}
+
+@media (max-width: 700px), (max-height: 520px) {
+  [data-scene-editor-toggle-slot] .scene-motion-toggle {
+    min-height: 36px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+}

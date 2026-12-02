@@ -14,20 +14,27 @@ function add(part,{x=50,y=48,width=180}={}){if(objects.length>=60){message('אפ
 function initial(){
  objects=[];const insert=(g,id,x,y,width)=>{const p=asset(g,id);if(p)objects.push({id:crypto.randomUUID(),asset:p.asset,x,y,width,rotation:0,layer:objects.length+1});};
  if(scene==='shops'){insert('17-storefronts','bakery-front',30,44,470);insert('17-storefronts','tailor-front',73,44,470);insert('17-storefronts','bench',52,80,250);}
- if(scene==='bakery'){insert('08-oven-and-counter','counter-frame',62,68,500);insert('08-oven-and-counter','counter-top',62,42,500);insert('08-oven-and-counter','oven',26,55,330);insert('07-baking-ingredients','bowl',57,33,180);insert('07-baking-ingredients','whisk',66,30,130);insert('fridge','fridge',88,48,230);}
+ if(scene==='bakery'){
+  insert('08-oven-and-counter','oven',66,55,182);
+  insert('08-oven-and-counter','door',66,58,151);
+  insert('10-strawberry-garden','basket',18,87,185);
+  insert('07-baking-ingredients','bowl',41,88,161);
+  insert('07-baking-ingredients','whisk',45,81,99);
+  insert('07-baking-ingredients','plate',82,87,145);
+ }
  if(scene==='tailor'){for(const [i,p]of groups()[0].parts.slice(0,5).entries())insert(groups()[0].id,p.id,20+i*16,50,i===0?300:170);}
  if(scene==='garden'){insert('10-strawberry-garden','bed-frame',50,67,600);insert('10-strawberry-garden','plant-grown',50,45,200);insert('10-strawberry-garden','watering-can',75,65,170);insert('10-strawberry-garden','basket',25,75,180);}
  if(!objects.length){for(const [i,p]of groups()[0].parts.slice(0,6).entries())insert(groups()[0].id,p.id,18+i%3*30,28+Math.floor(i/3)*42,i===0?280:180);}
 }
 function render(){
- $('objects').replaceChildren();const rect=$('stage').getBoundingClientRect(),scale=Math.min(rect.width/1400,rect.height/750),left=(rect.width-1400*scale)/2,top=(rect.height-750*scale)/2;
+ $('objects').replaceChildren();const rect=$('stage').getBoundingClientRect(),sceneHeight=scene==='bakery'?1400*941/1672:750,scale=Math.min(rect.width/1400,rect.height/sceneHeight),left=(rect.width-1400*scale)/2,top=(rect.height-sceneHeight*scale)/2;
  for(const item of objects){const part=catalog.groups.flatMap(g=>g.parts).find(p=>p.asset===item.asset);if(!part)continue;
  const button=document.createElement('button');button.type='button';button.dataset.object=item.id;button.setAttribute('aria-label',names[part.id]??'פריט מאויר');button.setAttribute('aria-pressed',String(editing&&selected===item.id));
- Object.assign(button.style,{left:(left+item.x/100*1400*scale)+'px',top:(top+item.y/100*750*scale)+'px',width:item.width*scale+'px',height:item.width*scale*part.size[1]/part.size[0]+'px',zIndex:item.layer,transform:`translate(-50%,-50%) rotate(${item.rotation}deg)`});
+ Object.assign(button.style,{left:(left+item.x/100*1400*scale)+'px',top:(top+item.y/100*sceneHeight*scale)+'px',width:item.width*scale+'px',height:item.width*scale*part.size[1]/part.size[0]+'px',zIndex:item.layer,transform:`translate(-50%,-50%) rotate(${item.rotation}deg)`});
  const img=new Image();img.src=new URL(item.asset,root);img.alt='';button.append(img);
  window.popaSceneAnimations?.registerAction('world:object:'+scene+':'+part.id,(names[part.id]??'פריט מאויר')+' — תגובה',()=>{button.animate([{filter:'brightness(1)'},{filter:'brightness(1.12)'},{filter:'brightness(1)'}],{duration:350});});
  button.onclick=()=>{selected=item.id;if(editing){inspect();for(const b of $('objects').children)b.setAttribute('aria-pressed',String(b===button));}else if(scene==='shops'&&['bakery-front','tailor-front'].includes(part.id))part.id==='bakery-front'?location.assign('bakery.html'):navigate('tailor');else{popa.play('curious');button.animate([{filter:'brightness(1)'},{filter:'brightness(1.12)'},{filter:'brightness(1)'}],{duration:350});message(names[part.id]??'בחרת פריט מהאיורים שהעלית. אפשר לסדר אותו במצב סידור הפריטים.');}};
- button.onpointerdown=e=>{if(!editing)return;selected=item.id;inspect();const start={x:e.clientX,y:e.clientY,ix:item.x,iy:item.y};button.setPointerCapture(e.pointerId);button.onpointermove=e=>{item.x=Math.max(2,Math.min(98,start.ix+(e.clientX-start.x)/(1400*scale)*100));item.y=Math.max(3,Math.min(95,start.iy+(e.clientY-start.y)/(750*scale)*100));button.style.left=(left+item.x/100*1400*scale)+'px';button.style.top=(top+item.y/100*750*scale)+'px';};button.onpointerup=()=>{button.onpointermove=null;save();};};
+ button.onpointerdown=e=>{if(!editing)return;selected=item.id;inspect();const start={x:e.clientX,y:e.clientY,ix:item.x,iy:item.y};button.setPointerCapture(e.pointerId);button.onpointermove=e=>{item.x=Math.max(2,Math.min(98,start.ix+(e.clientX-start.x)/(1400*scale)*100));item.y=Math.max(3,Math.min(95,start.iy+(e.clientY-start.y)/(sceneHeight*scale)*100));button.style.left=(left+item.x/100*1400*scale)+'px';button.style.top=(top+item.y/100*sceneHeight*scale)+'px';};button.onpointerup=()=>{button.onpointermove=null;save();};};
  $('objects').append(button);
  }
  inspect();
