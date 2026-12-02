@@ -52,7 +52,7 @@ body[data-motion-world=shops] #title {
   position: absolute;
   top: var(--street-top, 0);
   height: var(--street-height, 100%);
-  background: url('../../assets/scenes/shops/background/neighborhood.webp') center / 100% 100% no-repeat;
+  background: url('../../assets/scenes/shops/background/neighborhood.png') center / 100% 100% no-repeat;
 }
 #stage[data-scene=shops] #popa { bottom: auto; transform: translate(-50%, -96%); }
 #stage[data-scene=shops] #popa[data-facing=left] .popa-browser { transform: scaleX(-1); }

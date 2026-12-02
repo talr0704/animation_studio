@@ -61,13 +61,13 @@
     },
     {
       "id": "tailor",
-      "background": "assets/scenes/tailor/background/sewing-shop.webp",
+      "background": "assets/scenes/tailor/background/sewing-shop.png",
       "sceneMotion": "assets/scenes/tailor/animations/in-scene.json",
       "animationEditor": "tailor.html?animationEdit=1"
     },
     {
       "id": "shops",
-      "background": "assets/scenes/shops/background/neighborhood.webp",
+      "background": "assets/scenes/shops/background/neighborhood.png",
       "sceneMotion": "assets/scenes/world/animations/shops.json",
       "animationEditor": "world.html?scene=shops&animationEdit=1"
     },

@@ -1,6 +1,6 @@
-export const STREET_WIDTH=2700;
 export const STREET_HEIGHT=900;
-const WALK_Y=749;
+export const STREET_WIDTH=STREET_HEIGHT*2164/727;
+const WALK_Y=790;
 const SPEED=440;
 const arrows={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1};
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
