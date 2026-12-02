@@ -8,6 +8,7 @@ const $=id=>document.getElementById(id),root=new URL('../../',import.meta.url);
 const storyRecipe=createBakery({store:progressStore});
 let recipe=storyRecipe;
 const ingredients=[['flour','קמח'],['egg','ביצה'],['milk','חלב']];
+const pantryActions=new Set(ingredients.map(([id])=>id));
 function startPractice(){
  const data=new Map();
  const storage={getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value)};
@@ -18,7 +19,8 @@ function startPractice(){
 }
 if(new URLSearchParams(location.search).get('practice')==='1')startPractice();
 const kitchen=$('kitchen');
-const transientIds=['flying-berry','oven-steam','player-paw'];
+const transientIds=['flying-berry','oven-steam','player-paw','shell-left','shell-right','flour-fall','milk-stream'];
+let gesture=null,suppressClick=false;
 const motions=new Map();
 let momo,view,timer,unsubscribe,dragging=false,editorPreview=null;
 const groups={garden:'10-strawberry-garden',ingredients:'07-baking-ingredients',oven:'08-oven-and-counter',pack:'09-cakes-and-packaging'};
@@ -28,7 +30,7 @@ const guide={prep:'נעביר שלושה תותים מהסל לקערה',mixed:'
 function berries(container,count){const visible=Math.min(3,count);if(container.childElementCount===visible)return;container.replaceChildren();for(let i=0;i<visible;i++){const img=new Image();img.src=asset('ingredients:strawberry');img.alt='';container.append(img);}}
 function render(){
  const b=editorPreview??recipe.snapshot(),usable=b.enabled,practice=recipe!==storyRecipe;
- $('instruction').textContent=b.complete?(practice?'העוגה לתרגול מוכנה!':guide.packed):!usable?'קודם נגדל ונקטוף שלושה תותים בגינה':b.stage==='prep'&&b.strawberries===3&&!Object.values(b.ingredients).every(Boolean)?'נוסיף קמח, ביצה וחלב מהמזווה':b.stage==='prep'&&b.strawberries===3?`נערבב עם המטרפה · ${b.mixes} מתוך 3`:b.stage==='baking'?(b.ready?'העוגה מוכנה! אפשר להוציא מהתנור':`העוגה בתנור · עוד ${b.seconds} שניות`):guide[b.stage];
+ $('instruction').textContent=b.complete?(practice?'העוגה לתרגול מוכנה!':guide.packed):!usable?'קודם נגדל ונקטוף שלושה תותים בגינה':b.stage==='prep'&&b.strawberries===3&&!Object.values(b.ingredients).every(Boolean)?'נגרור קמח, ביצה וחלב לקערה':b.stage==='prep'&&b.strawberries===3?`נגרור את המטרפה בסיבובים · ${b.mixes} מתוך 3`:b.stage==='baking'?(b.ready?'העוגה מוכנה! אפשר להוציא מהתנור':`העוגה בתנור · עוד ${b.seconds} שניות`):guide[b.stage];
  $('inventory').textContent=`בסל: ${b.inventory} תותים · ${b.stage==='prep'?'בקערה':'בעוגה'}: ${b.strawberries} מתוך 3${practice?' · תרגול':` · עוגות במלאי: ${b.cakes}`}`;
  $('basket').disabled=!usable||b.stage!=='prep'||b.strawberries>=3||b.inventory<1;
  $('basket').draggable=!$('basket').disabled;
@@ -39,21 +41,28 @@ function render(){
  $('oven').querySelector('.label').textContent=b.stage==='baking'?b.ready?'להוציא את העוגה':`נאפה עוד ${b.seconds} שניות`:'להכניס לתנור';
  $('finish').disabled=!usable||!['baked','decorated'].includes(b.stage);
  $('finish').querySelector('.label').textContent=b.stage==='decorated'?'לארוז את העוגה':b.complete?'העוגה במלאי':'לקשט בתות';
- $('batter').hidden=b.strawberries!==3||['baked','decorated','packed'].includes(b.stage);
+ const inBowl=['prep','mixed'].includes(b.stage);
+ $('batter').hidden=!inBowl||!b.ingredients.milk;
+ $('batter').style.opacity=String(.46+Math.min(b.mixes,3)*.18);
+ $('bowl-yolk').hidden=!inBowl||!b.ingredients.egg||b.mixes>=2;
+ $('bowl-flour').hidden=!inBowl||!b.ingredients.flour||b.mixes>=2;
+ for(const id of ['bowl-yolk','bowl-flour','bowl-berries'])$(id).style.opacity=b.mixes===1?'.55':'1';
  $('whisk').hidden=!['prep','mixed'].includes(b.stage);
  $('oven-cake').hidden=b.stage!=='baking';
  $('oven-glow').hidden=b.stage!=='baking';
  $('oven-door').hidden=false;
  $('plate').hidden=b.complete;$('cake').hidden=!['baked','decorated'].includes(b.stage);$('icing').hidden=b.stage!=='decorated';$('topping').hidden=$('icing').hidden;$('box').hidden=b.stage!=='packed';$('ribbon').hidden=$('box').hidden;
- berries($('basket-berries'),b.inventory);berries($('bowl-berries'),b.stage==='prep'?b.strawberries:0);
+ berries($('basket-berries'),b.inventory);berries($('bowl-berries'),b.stage==='prep'&&b.mixes<2?b.strawberries:0);
  $('hint').textContent=!practice&&b.complete?'העוגה מוכנה למסירה למומו.':'';
  $('practice').hidden=!(practice||b.complete||!usable);
  $('practice').textContent=practice?'להתחיל תרגול מחדש':'לתרגל שוב';
  $('exit-practice').hidden=!practice;
  for(const [id,name]of ingredients){$(id).disabled=!usable||b.stage!=='prep'||b.ingredients[id];$(id).querySelector('span').textContent=(b.ingredients[id]?'נוסף: ':'להוסיף ')+name;}
+ $('ingredient-egg').classList.toggle('used-egg',b.ingredients.egg);
  document.body.dataset.stage=b.stage;
 }
 function clearMotions(){
+ endGesture();
  for(const animation of motions.values())animation.cancel();
  motions.clear();
  for(const id of transientIds)$(id).hidden=true;
@@ -86,11 +95,10 @@ function motion(id,frames,duration,{preview=false}={}){
 }
 const reachTargets={
  berry:['basket',.54,.44,530],mix:['whisk',.81,.15,500],
- flour:['ingredient-flour',.65,.55,530],egg:['ingredient-egg',.57,.5,530],milk:['ingredient-milk',.72,.55,530],
  bake:['oven-door',.52,.23,680],take:['oven-door',.52,.23,680],
  decorate:['topping',.56,.42,420],pack:['ribbon',.6,.48,460]
 };
-function playAction(action,preview=false,berrySource){
+function playAction(action,preview=false,berrySource,drop){
  if(!preview&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const options={preview};
  if(action==='berry'){
@@ -118,7 +126,11 @@ function playAction(action,preview=false,berrySource){
    berry.hidden=true;
   }
  }
- if(action==='mix')motion('whisk',[{rotate:'-15deg'},{rotate:'20deg'},{rotate:'-15deg'}],500,options);
+ if(action==='mix'){
+  motion('whisk',[{rotate:'-15deg'},{rotate:'20deg'},{rotate:'-15deg'}],500,options);
+  const shift=effectShift('batter');
+  motion('batter',[{translate:'0px 0px',rotate:'0deg',scale:'1'},{translate:shift(-3,5),rotate:'-8deg',scale:'1.12 .92'},{translate:'0px 0px',rotate:'0deg',scale:'1'}],500,options);
+ }
  if(action==='bake'||action==='take'){
   motion('oven-door',[{scale:'1 1'},{scale:'1 .24'},{scale:'1 1'}],680,options);
   motion('oven-steam',[{translate:'0 30%',opacity:0},{translate:'3% -18%',opacity:.9},{translate:'26% -62%',opacity:0}],1050,options);
@@ -126,10 +138,98 @@ function playAction(action,preview=false,berrySource){
  if(action==='take')motion('cake',[{translate:'-45% 9%',opacity:0},{translate:'0 -10%',opacity:1},{translate:'0 0',opacity:1}],520,options);
  if(action==='decorate')motion('topping',[{translate:'0 -85%',opacity:0},{translate:'0 5%',opacity:1},{translate:'0 0',opacity:1}],350,options);
  if(action==='pack')motion('ribbon',[{scale:'.7',opacity:0},{scale:'1.13',opacity:1},{scale:'1',opacity:1}],420,options);
- if(ingredients.some(([id])=>id===action)){
-  motion('ingredient-'+action,[{rotate:'0deg'},{rotate:'-28deg',translate:'-25% -14%'},{rotate:'0deg',translate:'0 0'}],530,options);
+ if(pantryActions.has(action)){
+  pourIngredient(action,options,drop);
+  return;
  }
  reach(action,options);
+}
+function effectShift(id){
+ const node=$(id);
+ node.hidden=false;
+ const {offsetWidth,offsetHeight}=node;
+ return (x,y)=>`${offsetWidth*x/100}px ${offsetHeight*y/100}px`;
+}
+function pourIngredient(action,options,drop){
+ const id='ingredient-'+action,bowl=$('bowl').getBoundingClientRect();
+ const source=$(action).getBoundingClientRect();
+ const x=bowl.left+bowl.width*.5-source.left-source.width/2;
+ const y=bowl.top+bowl.height*.34-source.top-source.height/2;
+ const tilt=action==='egg'?14:-62;
+ const pose=(dx,dy,angle=0)=>`translate(${dx}px,${dy}px) rotate(${angle}deg)`;
+ const frames=[
+  {transform:pose(drop?.x??0,drop?.y??0),opacity:1,offset:0},
+  {transform:pose(x,y),opacity:1,offset:.28},
+  {transform:pose(x,y,tilt),opacity:action==='egg'?0:1,offset:.44},
+  {transform:pose(x,y,tilt),opacity:action==='egg'?0:1,offset:.72},
+  {transform:pose(0,0),opacity:action==='egg'?0:1,offset:1}
+ ];
+ motion(id,frames,850,options);
+ if(action==='egg'){
+  for(const [id,sign] of [['shell-left',-1],['shell-right',1]]){
+   const shift=effectShift(id);
+   motion(id,[
+    {opacity:0,translate:shift(0,0),rotate:'0deg',offset:0},
+    {opacity:0,translate:shift(0,0),rotate:'0deg',offset:.31},
+    {opacity:1,translate:shift(sign*23,0),rotate:`${sign*17}deg`,offset:.49},
+    {opacity:1,translate:shift(sign*80,-27),rotate:`${sign*44}deg`,offset:.69},
+    {opacity:0,translate:shift(sign*160,70),rotate:`${sign*65}deg`,offset:1}
+   ],850,options);
+  }
+  const shift=effectShift('bowl-yolk');
+  motion('bowl-yolk',[
+   {opacity:0,translate:shift(0,-125),scale:'1',offset:0},
+   {opacity:0,translate:shift(0,-125),scale:'1',offset:.42},
+   {opacity:1,translate:shift(0,0),scale:'1.12 .88',offset:.65},
+   {opacity:1,translate:shift(0,0),scale:'1',offset:1}
+  ],850,options);
+ }
+ if(action==='flour'){
+  const shift=effectShift('flour-fall');
+  motion('flour-fall',[
+   {opacity:0,translate:shift(0,0),scale:'.45 .3',offset:0},
+   {opacity:0,translate:shift(0,0),scale:'.45 .3',offset:.39},
+   {opacity:1,translate:shift(0,85),scale:'.75 1.35',offset:.56},
+   {opacity:0,translate:shift(0,195),scale:'1.15 1.65',offset:.78},
+   {opacity:0,offset:1}
+  ],850,options);
+  motion('bowl-flour',[{opacity:0,offset:0},{opacity:0,offset:.49},{opacity:1,offset:.71},{opacity:1,offset:1}],850,options);
+ }
+ if(action==='milk'){
+  motion('milk-stream',[
+   {opacity:0,scale:'1 0',offset:0},
+   {opacity:0,scale:'1 0',offset:.38},
+   {opacity:1,scale:'1 1',offset:.52},
+   {opacity:1,scale:'.78 1',offset:.7},
+   {opacity:0,scale:'0 1',offset:.82},
+   {opacity:0,offset:1}
+  ],850,options);
+  motion('batter',[{opacity:0,offset:0},{opacity:0,offset:.53},{opacity:.46,offset:.78},{opacity:.46,offset:1}],850,options);
+ }
+ const grip=action==='milk'?.76:.62;
+ const paw=$('player-paw');
+ motions.get(paw.id)?.cancel();paw.hidden=false;
+ const start=paw.getBoundingClientRect();
+ const gripPose=(dx,dy,angle=0)=>{
+  const radians=angle*Math.PI/180,c=Math.cos(radians),s=Math.sin(radians);
+  const gripX=source.width*(grip-.5),gripY=source.height*.08;
+  return pawPose(start,source.left+source.width/2+dx+gripX*c-gripY*s,
+   source.top+source.height/2+dy+gripX*s+gripY*c);
+ };
+ const hand=[
+  {transform:drop?gripPose(drop.x,drop.y):'translateY(0)',offset:0},
+  {transform:gripPose(x,y),offset:.28},
+  {transform:gripPose(x,y,tilt),offset:.44},
+  {transform:gripPose(x,y,tilt),offset:.72},
+  {transform:'translateY(0)',offset:1}
+ ];
+ hand.sceneMotionName='מזיגה לקערה · '+action;
+ motion(paw.id,hand,850,options);
+}
+function pawPose(base,x,y){
+ const distance=base.top-y;
+ const stretch=Math.max(1,distance/(base.height*.89));
+ return `translate(${x-base.left-base.width*.5}px,${-distance-base.height*stretch*.04}px) scaleY(${stretch})`;
 }
 function reach(action,options){
  const [target,u,v,duration]=reachTargets[action];
@@ -154,8 +254,8 @@ function reach(action,options){
  frames.sceneMotionName='הושטת כף · '+action;
  motion(paw.id,frames,duration,options);
 }
-function act(action){
- if(window.popaSceneAnimations?.active)return;
+function act(action,{manual=false,drop}={}){
+ if(window.popaSceneAnimations?.active)return false;
  const status=$('saved');
  const berrySource=action==='berry'?$('basket-berries').lastElementChild?.getBoundingClientRect():null;
  try{
@@ -164,13 +264,113 @@ function act(action){
   status.textContent=recipe!==storyRecipe?'':result.persisted?'ההתקדמות נשמרה':'השמירה אינה זמינה — ההתקדמות כרגע זמנית';
   render();
   momo.play(['decorate','pack','take'].includes(action)?'happy':'curious',{next:'idle'});
-  playAction(action,false,berrySource);
+  if(!manual)playAction(action,false,berrySource,drop);
+  return result.applied;
  }catch(error){
   status.dataset.persisted='false';
   status.textContent=error.message;
   render();
+  return false;
  }
 }
+function endGesture(){
+ if(!gesture)return;
+ const {button,image,id}=gesture;
+ gesture=null;
+ if(kitchen.hasPointerCapture(id))kitchen.releasePointerCapture(id);
+ delete kitchen.dataset.dragging;
+ delete button.dataset.held;
+ $('bowl').classList.remove('drop-target');
+ for(const node of [image,$('batter'),$('player-paw')])node.style.transform='';
+ if(!motions.has('player-paw'))$('player-paw').hidden=true;
+}
+kitchen.addEventListener('pointerdown',event=>{
+ if(!event.isPrimary||event.button!==0)return;
+ suppressClick=false;
+ if(gesture||window.popaSceneAnimations?.active)return;
+ const button=event.target.closest('button');
+ if(!button||button.disabled)return;
+ const action=button.id;
+ const mixing=action==='bowl'&&recipe.snapshot().strawberries===3;
+ if(!mixing&&!pantryActions.has(action))return;
+ const image=$(mixing?'whisk':'ingredient-'+action);
+ gesture={button,image,mixing,id:event.pointerId,x:event.clientX,y:event.clientY,active:false,angle:null,turn:0};
+});
+kitchen.addEventListener('pointermove',event=>{
+ const drag=gesture;
+ if(!drag||drag.id!==event.pointerId)return;
+ const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+ if(!drag.active){
+  if(Math.hypot(dx,dy)<6)return;
+  drag.active=true;
+  suppressClick=true;
+  kitchen.setPointerCapture(event.pointerId);
+  kitchen.dataset.dragging='';
+  drag.button.dataset.held=drag.mixing?'whisk':'ingredient';
+  for(const id of [drag.image.id,'player-paw',...(drag.mixing?['batter']:[])]){
+   motions.get(id)?.cancel();
+   motions.delete(id);
+  }
+  $('player-paw').hidden=false;
+  drag.hand=$('player-paw').getBoundingClientRect();
+  drag.anchor=drag.image.getBoundingClientRect();
+  drag.bowl=$('bowl').getBoundingClientRect();
+ }
+ if(drag.mixing){
+  stir(drag,event);
+ }else{
+  drag.image.style.transform=`translate(${dx}px,${dy}px)`;
+  $('player-paw').style.transform=pawPose(drag.hand,drag.anchor.left+drag.anchor.width*.63+dx,drag.anchor.top+drag.anchor.height*.58+dy);
+  $('bowl').classList.toggle('drop-target',insideBowl(event,drag.bowl));
+ }
+});
+function stir(drag,event){
+ const bowl=drag.bowl;
+ const x=(event.clientX-bowl.left-bowl.width*.5)/(bowl.width*.38);
+ const y=(event.clientY-bowl.top-bowl.height*.56)/(bowl.height*.22);
+ const limit=value=>Math.max(-1,Math.min(1,value));
+ const dx=limit(x)*bowl.width*.13,dy=limit(y)*bowl.height*.075;
+ drag.image.style.transform=`translate(${dx}px,${dy}px) rotate(${limit(x)*23}deg)`;
+ $('player-paw').style.transform=pawPose(drag.hand,drag.anchor.left+drag.anchor.width*.81+dx,drag.anchor.top+drag.anchor.height*.15+dy);
+ $('batter').style.transform=`translate(${limit(x)*7}%, ${limit(y)*8}%) rotate(${limit(x)*10}deg) scale(${1.05+Math.abs(limit(x))*.07}, .93)`;
+ const radius=Math.hypot(x,y);
+ if(radius<.22||radius>1.4){
+  drag.angle=null;
+  return;
+ }
+ const angle=Math.atan2(y,x);
+ if(drag.angle!==null){
+  const delta=Math.atan2(Math.sin(angle-drag.angle),Math.cos(angle-drag.angle));
+  if(Math.abs(delta)<1.25)drag.turn+=delta;
+ }
+ drag.angle=angle;
+ if(Math.abs(drag.turn)>=Math.PI*1.72){
+  drag.turn=0;
+  if(!act('mix',{manual:true})||recipe.snapshot().stage!=='prep')endGesture();
+ }
+}
+function insideBowl(event,bowl){
+ const x=(event.clientX-bowl.left)/bowl.width,y=(event.clientY-bowl.top)/bowl.height;
+ return x>=.1&&x<=.9&&y>=.36&&y<=.93;
+}
+kitchen.addEventListener('pointerup',event=>{
+ const drag=gesture;
+ if(!drag||drag.id!==event.pointerId)return;
+ const add=drag.active&&!drag.mixing&&insideBowl(event,drag.bowl);
+ endGesture();
+ if(add&&!drag.button.disabled)act(drag.button.id,{drop:{x:event.clientX-drag.x,y:event.clientY-drag.y}});
+});
+function cancelGesture(event){if(gesture?.id===event.pointerId)endGesture();}
+kitchen.addEventListener('pointercancel',cancelGesture);
+kitchen.addEventListener('lostpointercapture',event=>{
+ // Touch starts with implicit capture on the button before capture moves to the kitchen.
+ if(event.target===kitchen)cancelGesture(event);
+});
+kitchen.addEventListener('click',event=>{
+ if(!suppressClick||event.detail===0)return;
+ suppressClick=false;
+ event.stopImmediatePropagation();
+},true);
 for(const [id] of ingredients)$(id).onclick=()=>act(id);
 $('basket').onclick=()=>{if(!dragging)act('berry');};$('bowl').onclick=()=>act(recipe.snapshot().strawberries<3?'berry':'mix');$('oven').onclick=()=>act(recipe.snapshot().stage==='mixed'?'bake':'take');$('finish').onclick=()=>act(recipe.snapshot().stage==='baked'?'decorate':'pack');
 $('basket').ondragstart=e=>{if($('basket').disabled){e.preventDefault();return;}dragging=true;e.dataTransfer.setData('application/x-popa-berry','1');e.dataTransfer.effectAllowed='move';};$('basket').ondragend=()=>{dragging=false;$('bowl').classList.remove('drop-target');};
@@ -217,7 +417,7 @@ try{
    playAction(action==='prep'?'mix':action,true);
   });
   document.addEventListener('popa:scene-edit',event=>{
-   if(event.detail.active)return;
+   if(event.detail.active){endGesture();return;}
    clearMotions();
    editorPreview=null;
    render();

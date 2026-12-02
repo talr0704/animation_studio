@@ -1,4 +1,4 @@
-<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>אופים עם מומו</title><link rel="stylesheet" href="game/baking/bakery.css?v=kitchen3"><script type="module" src="shared/scene-motion.js?v=kitchen2"></script></head>
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>אופים עם מומו</title><link rel="stylesheet" href="game/baking/bakery.css?v=kitchen4"><script type="module" src="shared/scene-motion.js?v=kitchen2"></script></head>
 <body>
 <header class="kitchen-nav"><a href="game.html" id="return">הביתה</a><h1>אופים עם מומו</h1><div data-scene-editor-toggle-slot></div></header>
 <div class="recipe-card"><h2 id="instruction">טוענים את המטבח…</h2><p id="inventory"></p><p id="saved" role="status" aria-live="polite"></p></div>
@@ -6,7 +6,7 @@
   <div id="momo" aria-label="מומו"></div>
   <div id="stations" aria-label="משטח האפייה">
     <button id="basket" type="button" draggable="true"><span class="art"><img data-art="garden:basket" alt=""><span id="basket-berries"></span></span><span class="label">תותים בסל</span></button>
-    <button id="bowl" type="button"><span class="art"><img data-art="ingredients:bowl" alt=""><img id="batter" data-art="ingredients:batter" alt="" hidden><span id="bowl-berries"></span><img id="whisk" data-art="ingredients:whisk" alt=""><img class="bowl-front" data-art="ingredients:bowl-front" alt=""></span><span class="label">קערת הערבוב</span></button>
+    <button id="bowl" type="button"><span class="art"><img data-art="ingredients:bowl" alt=""><img id="batter" data-scene-motion-secondary data-art="ingredients:batter" alt="" hidden><span id="bowl-berries"></span><img id="bowl-yolk" data-art="ingredients:yolk" alt="" hidden><img id="bowl-flour" data-art="ingredients:flour-pile" alt="" hidden><img id="flour-fall" data-art="ingredients:flour-speck" alt="" hidden><span id="milk-stream" data-scene-motion-secondary hidden></span><img id="shell-left" data-art="ingredients:shell-left" alt="" hidden><img id="shell-right" data-art="ingredients:shell-right" alt="" hidden><img id="whisk" data-art="ingredients:whisk" alt=""><img class="bowl-front" data-art="ingredients:bowl-front" alt=""></span><span class="label">קערת הערבוב</span></button>
     <button id="oven" type="button"><span class="art"><img data-art="oven:oven" alt=""><img id="oven-glow" data-art="oven:glow" alt="" hidden><img id="oven-cake" data-art="ingredients:sponge" alt="" hidden><img id="oven-door" data-art="oven:door" alt="" hidden><img id="oven-steam" data-art="oven:steam-a" alt="" hidden></span><span class="label">התנור</span></button>
     <button id="finish" type="button"><span class="art"><img id="plate" data-art="ingredients:plate" alt=""><img id="cake" data-art="ingredients:sponge" alt="" hidden><img id="icing" data-art="ingredients:icing" alt="" hidden><img id="topping" data-art="ingredients:strawberry" alt="" hidden><img id="box" data-art="pack:part-17" alt="" hidden><img id="ribbon" data-art="pack:part-18" alt="" hidden></span><span class="label">קישוט ואריזה</span></button>
   </div>
@@ -25,5 +25,5 @@
   <a href="world.html?scene=bakery">מדף האביזרים</a>
 </footer>
 <script src="vendor/gsap.min.js"></script>
-<script type="module" src="game/baking/bakery.js?v=kitchen3"></script>
+<script type="module" src="game/baking/bakery.js?v=kitchen4"></script>
 </body></html>
