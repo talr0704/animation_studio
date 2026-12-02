@@ -1,6 +1,6 @@
 import {localDelta} from './scene-geometry.js';
 import {identity,validateSceneMotion,sampleFrames,poseTransform,responsivePose,sampleEasedMotion,authoredTimes,editableFrames} from './scene-motion-data.js?v=timeline2';
-const file=location.pathname.split('/').at(-1),scene=({'game.html':'home','bakery.html':'bakery','salon.html':'salon','manicure.html':'manicure','world.html':'world'})[file];
+const file=location.pathname.split('/').at(-1),scene=({'game.html':'home','bakery.html':'bakery','tailor.html':'tailor','salon.html':'salon','manicure.html':'manicure','world.html':'world'})[file];
 const originalAnimate=Element.prototype.animate;
 let data,defaults,revision,editing=false,panel,toggle,selected=null,selectedMotion=null,time=0,playing=false,raf=0,last=0,drag=null,panelDrag=null,changed=false,ready=false,root=document.body;
 const cssSeen=new WeakSet(),history=[],records=new Map(),actions=new Map(),placementOriginals=new Map(),placementFilters=new WeakMap(),paused=new Map(),shown=new Map();

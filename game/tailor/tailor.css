@@ -1,0 +1,113 @@
+:root { font-family: system-ui, sans-serif; color: #5b4054; background: #e8c8c4; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100svh; overflow: clip; }
+button,a { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offset: 4px; }
+.shop-header,.shop-footer {
+  position: absolute; z-index: 10; inset-inline: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px; gap: 6px; pointer-events: none;
+}
+.shop-header { top: 0; }
+.shop-footer { bottom: 0; justify-content: center; }
+.shop-header :is(a,button),.shop-footer button { pointer-events: auto; }
+.shop-header a,.shop-footer button,#tailor-instruction,.shop-header h1 {
+  background: #fff7e9f2; border: 1px solid #b58b84;
+  border-radius: 14px; padding: 7px 12px; margin: 0;
+}
+.shop-header a { text-decoration: none; }
+.shop-header h1 { font-size: clamp(13px,2vw,21px); white-space: nowrap; }
+.shop-header [data-scene-editor-toggle-slot] .scene-motion-toggle { position: static; }
+#tailor-instruction {
+  position: absolute; z-index: 9; top: 61px;
+  inset-inline: 0; margin-inline: auto; width: max-content;
+  max-width: calc(100% - 16px); text-align: center;
+  font-size: clamp(13px,1.6vw,18px);
+}
+#tailor-shop {
+  isolation: isolate; position: relative; width: 100%; height: 100svh; overflow: clip; direction: ltr;
+  --room: url('../../assets/scenes/tailor/background/sewing-shop.webp');
+  --art-height: max(100svh, calc(100vw * 941 / 1672));
+  --table-edge: calc(var(--art-height) * .273);
+  --table-front: calc(var(--art-height) * .09);
+  background: #edc5bd var(--room) center bottom / cover no-repeat;
+}
+#tailor-shop::after {
+  position: absolute; inset: 0; content: ''; pointer-events: none; z-index: 2;
+  background: var(--room) center bottom / cover no-repeat;
+  clip-path: inset(calc(100% - var(--table-edge)) 0 0);
+}
+#fitting-popa {
+  position: absolute; z-index: 1; left: 80%;
+  bottom: calc(var(--table-edge) - 28px); transform: translateX(-50%);
+}
+#fitting-popa .cat-floor-shadow { visibility: hidden; }
+#tailor-shop button,#tailor-notions {
+  border: 0; padding: 0; background: none;
+}
+#tailor-shop img { user-select: none; -webkit-user-drag: none; }
+.swatches {
+  position: absolute; z-index: 4; left: 15%; bottom: calc(var(--table-front) + 1.6%); transform: translateX(-50%);
+  display: flex; gap: clamp(5px,1vw,13px);
+}
+.swatches button { width: clamp(43px,6.3vw,104px); border-radius: 8px !important; }
+.swatches img { width: 100%; display: block; pointer-events: none; }
+.swatches button[aria-pressed=true] img { filter: drop-shadow(0 0 5px #fffaac); }
+.swatches button:disabled { cursor: default; }
+#tailor-notions {
+  position: absolute; z-index: 3; width: clamp(36px,6vw,99px);
+  left: 66%; bottom: calc(var(--table-front) + 1%);
+}
+#sewing-machine {
+  position: absolute; z-index: 4; left: 51%; bottom: calc(var(--table-front) + 4%); transform: translateX(-50%);
+  width: clamp(150px,28vw,420px); aspect-ratio: 534/335;
+}
+#sewing-machine img { position: absolute; height: auto; pointer-events: none; }
+#machine-body { inset: 0; width: 100%; z-index: 3; }
+#machine-spool { width: 16%; top: -23%; left: 67%; z-index: 4; }
+#machine-wheel { width: 20%; left: 78%; top: 27%; z-index: 4; }
+#machine-needle { width: 6.4%; left: 30%; top: 44%; z-index: 1; }
+#machine-fabric { width: 29%; left: 18%; top: 74%; z-index: 4; transform-origin: center; }
+#try-bow {
+  position: absolute; z-index: 5; left: 78%; bottom: calc(var(--table-front) + 1%);
+  width: clamp(61px,10vw,160px); transform: translateX(-50%);
+}
+#try-bow img { display: block; width: 100%; }
+#sewing-machine:enabled,#try-bow { filter: drop-shadow(0 0 5px #fff7b2); }
+#sewing-machine:disabled { cursor: default; }
+[data-fabric-tone=coral] { filter: hue-rotate(60deg) saturate(1.25); }
+[data-fabric-tone=mint] { filter: hue-rotate(235deg) saturate(.8); }
+#fitted-bow {
+  position: absolute; width: 90px; height: auto; left: 264px; top: 64px;
+  pointer-events: none;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  #fitting-popa { left: 76%; bottom: calc(var(--table-edge) - 21px); }
+  #sewing-machine { left: 43%; bottom: calc(var(--table-front) + 9%); }
+  .swatches { left: 26%; bottom: calc(var(--table-front) + 1%); }
+  #tailor-notions { left: 68%; bottom: calc(var(--table-front) + 4%); }
+  #try-bow { left: 85%; bottom: calc(var(--table-front) + 1%); }
+}
+@media (max-height: 520px) {
+  #sewing-machine { width: clamp(125px,29vw,270px); }
+  .shop-header,.shop-footer { padding-block: 4px; }
+  #tailor-instruction { top: 47px; padding-block: 4px; }
+}
+@media (max-width: 510px) {
+  .shop-header { padding-inline: 6px; }
+  .shop-header h1,.shop-header [data-scene-editor-toggle-slot] .scene-motion-toggle,.shop-header a { font-size: 11px; padding: 6px; }
+  #tailor-instruction { top: 48px; }
+}
+.swatches button { touch-action: none; }
+.swatches:has([data-held]) { z-index: 7; }
+.swatches button[data-held] { cursor: grabbing; }
+#sewing-machine.drop-target { filter: drop-shadow(0 0 7px #fffbb1); }
+
+#machine-seam {
+  position: absolute; z-index: 5; pointer-events: none;
+  left: 22%; top: 84%; width: calc(var(--stitched, 0) * 7%);
+  border-top: 2px dashed #fff3d0;
+  filter: drop-shadow(0 1px #73436575);
+}

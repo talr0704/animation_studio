@@ -58,7 +58,7 @@ function openStore(button){
  const worldX=Number(button.dataset.doorX),worldY=Number(button.dataset.doorY);
  street.walkTo(worldX,worldY,()=>{
   if(!button.isConnected||editing)return;
-  const finish=()=>store.destination==='bakery'?location.assign('bakery.html'):navigate('tailor');
+  const finish=()=>location.assign(store.destination+'.html');
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return;}
   const motion=animateDoor(button);
   arrival=setTimeout(finish,Number(motion.effect.getTiming().duration)+100);
@@ -124,6 +124,7 @@ function syncStreetUI(){
  $('locations').hidden=isStreet&&!editing;
  document.querySelector('.shelf').hidden=isStreet&&!editing;
  $('street-controls').hidden=!isStreet;
+ $('tailor-visit').hidden=scene!=='tailor';
 }
 function navigate(id){if(!Object.hasOwn(locations,id))id='shops';clearTimeout(arrival);document.body.dataset.motionWorld=id;scene=id;$('stage').dataset.scene=id;group=null;page=0;selected=null;$('title').textContent=locations[id];history.replaceState(null,'','?scene='+id+(new URLSearchParams(location.search).get('animationEdit')==='1'?'&animationEdit=1':''));for(const b of $('locations').children)b.setAttribute('aria-current',String(b.dataset.scene===id));
  let hasSaved=false;try{const saved=JSON.parse(localStorage.getItem(key()));hasSaved=Array.isArray(saved);objects=hasSaved?saved.filter(o=>catalog.groups.some(g=>g.parts.some(p=>p.asset===o.asset))&&['x','y','width','rotation','layer'].every(k=>Number.isFinite(o[k]))&&o.width>=40&&o.width<=650&&o.x>=0&&o.x<=100&&o.y>=0&&o.y<=100).slice(0,60):[];}catch{objects=[];}

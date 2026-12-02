@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>חנות התפירה של פופה</title>
+  <link rel="stylesheet" href="popa-browser.css">
+  <link rel="stylesheet" href="game/tailor/tailor.css?v=1">
+  <script type="module" src="shared/scene-motion.js?v=tailor1"></script>
+</head>
+<body>
+  <header class="shop-header">
+    <a href="world.html?scene=shops">לרחוב</a>
+    <h1>חנות התפירה</h1>
+    <div data-scene-editor-toggle-slot></div>
+  </header>
+  <p id="tailor-instruction" role="status" aria-live="polite">טוענים את חנות התפירה…</p>
+  <main id="tailor-shop" aria-label="חנות התפירה">
+    <div id="fitting-popa" aria-label="פופה"></div>
+    <div class="swatches" role="group" aria-label="בחירת בד">
+      <button type="button" data-fabric="coral" aria-label="בד משובץ ורוד"><img src="assets/scenes/tailor/props/12-tailor-studio/images/part-16.png" alt=""></button>
+      <button type="button" data-fabric="mint" aria-label="בד ירוק מנוקד"><img src="assets/scenes/tailor/props/12-tailor-studio/images/part-17.png" alt=""></button>
+      <button type="button" data-fabric="lilac" aria-label="בד לילך"><img src="assets/scenes/tailor/props/12-tailor-studio/images/part-18.png" alt=""></button>
+    </div>
+    <img id="tailor-notions" src="assets/scenes/tailor/props/12-tailor-studio/images/part-12.png" alt="">
+    <button id="sewing-machine" type="button" aria-label="להפעיל את מכונת התפירה" disabled>
+      <img id="machine-needle" src="assets/scenes/tailor/props/12-tailor-studio/images/part-03.png" alt="">
+      <img id="machine-fabric" src="assets/scenes/tailor/props/12-tailor-studio/images/part-18.png" alt="" hidden>
+      <span id="machine-seam" aria-hidden="true" hidden></span>
+      <img id="machine-body" src="assets/scenes/tailor/props/12-tailor-studio/images/part-01.png" alt="">
+      <img id="machine-wheel" src="assets/scenes/tailor/props/12-tailor-studio/images/part-02.png" alt="">
+      <img id="machine-spool" src="assets/scenes/tailor/props/12-tailor-studio/images/part-04.png" alt="">
+    </button>
+    <button id="try-bow" type="button" aria-label="למדוד את הסרט על פופה" hidden>
+      <img id="finished-bow" src="assets/scenes/tailor/props/12-tailor-studio/images/part-21.png" alt="">
+    </button>
+  </main>
+  <footer class="shop-footer">
+    <button id="restart-tailor" type="button" hidden>לתפור סרט נוסף</button>
+  </footer>
+  <script src="vendor/gsap.min.js"></script>
+  <script type="module" src="game/tailor/tailor.js?v=1"></script>
+</body>
+</html>

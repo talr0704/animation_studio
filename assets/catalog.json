@@ -60,6 +60,12 @@
       "animationEditor": "manicure.html?animationEdit=1"
     },
     {
+      "id": "tailor",
+      "background": "assets/scenes/tailor/background/sewing-shop.webp",
+      "sceneMotion": "assets/scenes/tailor/animations/in-scene.json",
+      "animationEditor": "tailor.html?animationEdit=1"
+    },
+    {
       "id": "shops",
       "background": "assets/scenes/shops/background/neighborhood.webp",
       "sceneMotion": "assets/scenes/world/animations/shops.json",
