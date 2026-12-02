@@ -80,7 +80,7 @@ export function createStreet({stage,actor,popa,controls,enterNearest,onManualMov
  }
 
  function keydown(event){
-  if(!active||editing||event.target?.closest?.('input,select,textarea,[data-scene-editor-ui]')||event.altKey||event.ctrlKey||event.metaKey)return;
+  if(!active||editing||event.target?.closest?.('input,select,textarea')||event.altKey||event.ctrlKey||event.metaKey)return;
   if(event.key==='Enter'&&event.target===document.body&&!event.repeat){enterNearest(x);return;}
   if(!(event.key in arrows))return;
   event.preventDefault();
