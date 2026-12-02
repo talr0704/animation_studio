@@ -20,7 +20,7 @@ export function createStreet({stage,actor,popa,controls,enterNearest,onManualMov
 
  function measure(){
   const width=stage.clientWidth,height=stage.clientHeight;
-  scale=Math.max(width*1.32/STREET_WIDTH,height/STREET_HEIGHT);
+  scale=Math.max(width*1.12/STREET_WIDTH,height*.74/STREET_HEIGHT);
   top=height-STREET_HEIGHT*scale;
   stage.style.setProperty('--street-width',`${STREET_WIDTH*scale}px`);
   stage.style.setProperty('--street-height',`${STREET_HEIGHT*scale}px`);

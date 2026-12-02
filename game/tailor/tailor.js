@@ -163,8 +163,9 @@ shop.addEventListener('pointercancel',endDrag);
 shop.addEventListener('lostpointercapture',event=>{if(event.target===drag?.button)endDrag(event);});
 
 function fitActor(){
- const portrait=shop.clientWidth<shop.clientHeight;
- const size=Math.min(shop.clientWidth*(portrait?.36:.24),shop.clientHeight*.39,300);
+ const room=$('tailor-room');
+ const portrait=room.clientWidth<room.clientHeight;
+ const size=Math.min(room.clientWidth*(portrait?.36:.24),room.clientHeight*.39,300);
  popa.setScale(size/440);
 }
 
@@ -185,7 +186,7 @@ try{
  fittedBow.hidden=true;
  flowerImage.closest('.cat-head-motion').append(fittedBow);
  observer=new ResizeObserver(fitActor);
- observer.observe(shop);
+ observer.observe($('tailor-room'));
  fitActor();
  const review=(view,action)=>()=>{
   stop();

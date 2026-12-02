@@ -10,7 +10,7 @@ with sync_playwright() as p:
     page.goto(base+'world.html?scene=shops',wait_until='networkidle')
     page.locator('#objects [data-store=tailor-front]').wait_for(state='attached')
     page.keyboard.down('ArrowRight')
-    page.wait_for_function("parseFloat(document.getElementById('stage').style.getPropertyValue('--street-x')) < -630")
+    page.wait_for_function("parseFloat(document.getElementById('stage').style.getPropertyValue('--street-x')) < -160")
     page.keyboard.up('ArrowRight')
     page.locator('#objects [data-store=tailor-front]').click()
     page.wait_for_url('**/tailor.html')

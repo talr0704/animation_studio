@@ -17,10 +17,10 @@ with sync_playwright() as p:
  def camera():return page.locator('#stage').evaluate("el=>parseFloat(el.style.getPropertyValue('--street-x'))")
  page.keyboard.down('ArrowRight')
  page.wait_for_function("document.querySelector('#popa [data-action=walk]')")
- page.wait_for_timeout(730)
+ page.wait_for_function("parseFloat(document.getElementById('stage').style.getPropertyValue('--street-x')) < -160")
  page.keyboard.up('ArrowRight')
  right=camera()
- assert right < -185,right
+ assert right < -160,right
  page.keyboard.down('ArrowLeft')
  page.wait_for_timeout(330)
  page.keyboard.up('ArrowLeft')

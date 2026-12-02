@@ -28,12 +28,28 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
 #tailor-shop {
   isolation: isolate; position: relative; width: 100%; height: 100svh; overflow: clip; direction: ltr;
   --room: url('../../assets/scenes/tailor/background/sewing-shop.png');
-  --art-height: max(100svh, calc(100vw * 941 / 1672));
+  display: grid; place-items: center;
+  background: #edc5bd;
+}
+#tailor-shop::before {
+  position: absolute; inset: -32px; content: '';
+  background: var(--room) center / cover no-repeat;
+  filter: blur(28px) saturate(.7);
+  opacity: .72;
+}
+#tailor-room {
+  isolation: isolate; position: relative;
+  width: min(92vw, calc(86svh * 1672 / 941));
+  aspect-ratio: 1672 / 941;
+  border-radius: 12px;
+  overflow: clip;
+  container-type: inline-size;
+  --art-height: 100%;
   --table-edge: calc(var(--art-height) * .212);
   --table-front: calc(var(--art-height) * .039);
-  background: #edc5bd var(--room) center bottom / cover no-repeat;
+  background: var(--room) center bottom / cover no-repeat;
 }
-#tailor-shop::after {
+#tailor-room::after {
   position: absolute; inset: 0; content: ''; pointer-events: none; z-index: 2;
   background: var(--room) center bottom / cover no-repeat;
   clip-path: inset(calc(100% - var(--table-edge)) 0 0);
@@ -51,17 +67,17 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
   position: absolute; z-index: 4; left: 15%; bottom: calc(var(--table-front) + 1.6%); transform: translateX(-50%);
   display: flex; gap: clamp(5px,1vw,13px);
 }
-.swatches button { width: clamp(43px,6.3vw,104px); border-radius: 8px !important; }
+.swatches button { width: clamp(43px,6.3cqw,104px); border-radius: 8px !important; }
 .swatches img { width: 100%; display: block; pointer-events: none; }
 .swatches button[aria-pressed=true] img { filter: drop-shadow(0 0 5px #fffaac); }
 .swatches button:disabled { cursor: default; }
 #tailor-notions {
-  position: absolute; z-index: 3; width: clamp(36px,6vw,99px);
+  position: absolute; z-index: 3; width: clamp(36px,6cqw,99px);
   left: 66%; bottom: calc(var(--table-front) + 1%);
 }
 #sewing-machine {
   position: absolute; z-index: 4; left: 51%; bottom: calc(var(--table-front) + 4%); transform: translateX(-50%);
-  width: clamp(150px,28vw,420px); aspect-ratio: 534/335;
+  width: clamp(150px,28cqw,420px); aspect-ratio: 534/335;
 }
 #sewing-machine img { position: absolute; height: auto; pointer-events: none; }
 #machine-body { inset: 0; width: 100%; z-index: 3; }
@@ -71,7 +87,7 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
 #machine-fabric { width: 29%; left: 18%; top: 74%; z-index: 4; transform-origin: center; }
 #try-bow {
   position: absolute; z-index: 5; left: 78%; bottom: calc(var(--table-front) + 1%);
-  width: clamp(61px,10vw,160px); transform: translateX(-50%);
+  width: clamp(61px,10cqw,160px); transform: translateX(-50%);
 }
 #try-bow img { display: block; width: 100%; }
 #sewing-machine:enabled,#try-bow { filter: drop-shadow(0 0 5px #fff7b2); }
@@ -84,6 +100,8 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
 }
 
 @media (max-aspect-ratio: 1/1) {
+  #tailor-room { width: 100%; height: 76svh; aspect-ratio: auto; border-radius: 0; }
+
   #fitting-popa { left: 76%; bottom: calc(var(--table-edge) - 21px); }
   #sewing-machine { left: 43%; bottom: calc(var(--table-front) + 9%); }
   .swatches { left: 26%; bottom: calc(var(--table-front) + 1%); }
@@ -91,7 +109,7 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
   #try-bow { left: 85%; bottom: calc(var(--table-front) + 1%); }
 }
 @media (max-height: 520px) {
-  #sewing-machine { width: clamp(125px,29vw,270px); }
+  #sewing-machine { width: clamp(125px,29cqw,270px); }
   .shop-header,.shop-footer { padding-block: 4px; }
   #tailor-instruction { top: 47px; padding-block: 4px; }
 }
