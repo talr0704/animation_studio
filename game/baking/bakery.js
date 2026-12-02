@@ -171,8 +171,8 @@ function pourIngredient(action,options,drop){
    motion(id,[
     {opacity:0,translate:shift(0,0),rotate:'0deg',offset:0},
     {opacity:0,translate:shift(0,0),rotate:'0deg',offset:.31},
-    {opacity:1,translate:shift(sign*23,0),rotate:`${sign*17}deg`,offset:.49},
-    {opacity:1,translate:shift(sign*80,-27),rotate:`${sign*44}deg`,offset:.69},
+    {opacity:1,translate:shift(sign*54,0),rotate:`${sign*17}deg`,offset:.49},
+    {opacity:1,translate:shift(sign*99,-27),rotate:`${sign*44}deg`,offset:.69},
     {opacity:0,translate:shift(sign*160,70),rotate:`${sign*65}deg`,offset:1}
    ],850,options);
   }
@@ -206,7 +206,7 @@ function pourIngredient(action,options,drop){
   ],850,options);
   motion('batter',[{opacity:0,offset:0},{opacity:0,offset:.53},{opacity:.46,offset:.78},{opacity:.46,offset:1}],850,options);
  }
- const grip=action==='milk'?.76:.62;
+ const grip=action==='egg'?.94:action==='milk'?.82:.72;
  const paw=$('player-paw');
  motions.get(paw.id)?.cancel();paw.hidden=false;
  const start=paw.getBoundingClientRect();
@@ -214,7 +214,7 @@ function pourIngredient(action,options,drop){
   const radians=angle*Math.PI/180,c=Math.cos(radians),s=Math.sin(radians);
   const gripX=source.width*(grip-.5),gripY=source.height*.08;
   return pawPose(start,source.left+source.width/2+dx+gripX*c-gripY*s,
-   source.top+source.height/2+dy+gripX*s+gripY*c);
+   source.top+source.height/2+dy+gripX*s+gripY*c,.69);
  };
  const hand=[
   {transform:drop?gripPose(drop.x,drop.y):'translateY(0)',offset:0},
@@ -226,10 +226,10 @@ function pourIngredient(action,options,drop){
  hand.sceneMotionName='מזיגה לקערה · '+action;
  motion(paw.id,hand,850,options);
 }
-function pawPose(base,x,y){
+function pawPose(base,x,y,width=1){
  const distance=base.top-y;
  const stretch=Math.max(1,distance/(base.height*.89));
- return `translate(${x-base.left-base.width*.5}px,${-distance-base.height*stretch*.04}px) scaleY(${stretch})`;
+ return `translate(${x-base.left-base.width*.5}px,${-distance-base.height*stretch*.04}px) scale(${width}, ${stretch})`;
 }
 function reach(action,options){
  const [target,u,v,duration]=reachTargets[action];

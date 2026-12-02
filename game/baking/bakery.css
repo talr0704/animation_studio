@@ -272,7 +272,7 @@ h1 { font-size: clamp(13px, 2vw, 19px); margin: 0; text-align: center; }
   left: 41%;
 }
 #flour-fall {
-  left: 40%;
+  left: 29%;
   top: 37%;
   width: 22%;
   height: auto;
@@ -280,7 +280,7 @@ h1 { font-size: clamp(13px, 2vw, 19px); margin: 0; text-align: center; }
 }
 #milk-stream {
   inset: auto;
-  left: 46%;
+  left: 33%;
   top: 34%;
   width: 5%;
   height: 29%;
