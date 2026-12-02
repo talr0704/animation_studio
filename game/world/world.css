@@ -40,7 +40,7 @@ body[data-motion-world=shops] #title {
   margin: 0;
   overflow: clip;
   --street-image: url('../../assets/scenes/shops/background/neighborhood.png');
-  background: linear-gradient(#70c5ed, #9eddf4 43%, #9eddf4);
+  background: linear-gradient(#6fc6ee, #82cfef 33%, #92d6f1);
   direction: ltr;
   isolation: isolate;
 }
@@ -51,25 +51,10 @@ body[data-motion-world=shops] #title {
 #stage[data-scene=shops] #street-backdrop {
   display: block;
   position: absolute;
-  inset: 0 auto 0 0;
-}
-#street-backdrop::before,
-#street-backdrop::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: var(--street-image);
-  background-repeat: no-repeat;
-}
-#street-backdrop::before {
-  background-position: left top;
-  background-size: 100% var(--street-sky-height);
-  clip-path: inset(0 0 calc(100% - var(--street-horizon)) 0);
-}
-#street-backdrop::after {
-  background-position: left 0 top var(--street-top);
-  background-size: 100% var(--street-height);
-  clip-path: inset(var(--street-horizon) 0 0);
+  top: var(--street-top, 0);
+  height: var(--street-height, 100%);
+  background: var(--street-image) center / 100% 100% no-repeat;
+  mask-image: linear-gradient(to bottom, transparent, black min(8svh, 70px));
 }
 #stage[data-scene=shops] #popa { bottom: auto; transform: translate(-50%, -96%); }
 #stage[data-scene=shops] #popa[data-facing=left] .popa-browser { transform: scaleX(-1); }

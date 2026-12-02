@@ -20,17 +20,11 @@ export function createStreet({stage,actor,popa,controls,enterNearest,onManualMov
 
  function measure(){
   const width=stage.clientWidth,height=stage.clientHeight;
-  scale=Math.max(width*1.12/STREET_WIDTH,height*.74/STREET_HEIGHT);
+  scale=Math.max(width*1.1/STREET_WIDTH,height*.70/STREET_HEIGHT);
   top=height-STREET_HEIGHT*scale;
   stage.style.setProperty('--street-width',`${STREET_WIDTH*scale}px`);
   stage.style.setProperty('--street-height',`${STREET_HEIGHT*scale}px`);
   stage.style.setProperty('--street-top',`${top}px`);
-  // Extend the sky above the village while keeping the sidewalk at world scale.
-  const skyFraction=.46;
-  const artHeight=STREET_HEIGHT*scale;
-  const horizon=top>0?top+artHeight*skyFraction:0;
-  stage.style.setProperty('--street-horizon',`${horizon}px`);
-  stage.style.setProperty('--street-sky-height',`${horizon/skyFraction}px`);
   popa.setScale(scale*.41);
   paint();
   return {width:STREET_WIDTH,height:STREET_HEIGHT,scale,left:0,top};

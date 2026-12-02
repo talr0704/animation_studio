@@ -1,7 +1,7 @@
 import {progressStore,readProfile,actionId} from '../progress/store.js?v=3';
 import {createPopa} from '../../popa-browser.js?v=scene1';
 import {createWardrobe} from '../wardrobe.js?v=world-art10';
-import {createStreet,STREET_WIDTH,STREET_HEIGHT} from './street.js?v=full-scene';
+import {createStreet,STREET_WIDTH,STREET_HEIGHT} from './street.js?v=street-scale';
 const $=id=>document.getElementById(id),root=new URL('../../',import.meta.url);
 const locations={shops:'הרחוב והחנויות',bakery:'מטבח האפייה',tailor:'סטודיו התפירה',wardrobe:'בגדים חדשים',post:'בית הדואר', 'home-care':'טיפול בבית',party:'מסיבת תותים',achievements:'תגים ומטבעות',garden:'כלי הגינה'};
 const names={'bed-frame':'ערוגה','watering-can':'משפך','strawberry':'תות','bowl':'קערה','whisk':'מטרפה','oven':'תנור','flour-bag':'קמח','egg':'ביצה','milk':'חלב','milk-jug':'כד חלב','fridge':'מקרר','door':'דלת','sponge':'בסיס עוגה','icing':'ציפוי','bakery-front':'מאפייה','tailor-front':'חנות תפירה','seed-bag':'זרעי תות','basket':'סל','apple':'תפוח','piping-bag':'שק זילוף','counter-frame':'ארונית מטבח','counter-top':'משטח עבודה','plant-grown':'שתיל תות','leaf':'עלה','flower':'פרח'};
@@ -12,6 +12,7 @@ const storefronts={
 };
 const groups=()=>catalog.groups.filter(g=>g.scene===scene);
 const asset=(group,id)=>catalog.groups.find(g=>g.id===group)?.parts.find(p=>p.id===id);
+const maxObjectWidth=()=>scene==='shops'?900:650;
 const key=()=>`popa.world-scene.${scene}.${scene==='shops'?'v2':'v1'}`;
 function message(text){$('status').textContent=text;}
 function save(){try{localStorage.setItem(key(),JSON.stringify(objects));message('סידור הסצנה נשמר בדפדפן הזה.');}catch{message('השמירה אינה זמינה — הסידור בביקור הזה זמני.');}}
@@ -20,11 +21,11 @@ function initial(){
  objects=[];const insert=(g,id,x,y,width)=>{const p=asset(g,id);if(p)objects.push({id:crypto.randomUUID(),asset:p.asset,x,y,width,rotation:0,layer:objects.length+1});};
  if(scene==='shops'){
   for(const [part,x] of [['bakery-front',27],['tailor-front',66]]){
-   const width=595,[artWidth,artHeight]=asset('17-storefronts',part).size;
+   const width=785,[artWidth,artHeight]=asset('17-storefronts',part).size;
    const height=width*artHeight/artWidth;
    insert('17-storefronts',part,x,100*(701-height*.48)/STREET_HEIGHT,width);
   }
-  insert('17-storefronts','bench',46,79.3,216);
+  insert('17-storefronts','bench',46,77.1,272);
   insert('17-storefronts','plant',87,76.8,115);
  }
  if(scene==='bakery'){
@@ -119,6 +120,7 @@ function shelf(){
  if(scene==='wardrobe'){for(const look of wardrobe.entries.filter(l=>l.id.startsWith('uploaded-'))){const b=document.createElement('button');b.textContent='למדוד: '+look.label;b.onclick=async()=>{try{await wardrobe.wear(look.id);const result=progressStore.updateProfile(actionId('outfit'),state=>{state.outfit=look.id;});message(result.persisted?'הלבוש נשמר גם במשחק. אפשר להתאים אותו בסטודיו הבגדים.':'הלבוש מוצג כרגע. השמירה אינה זמינה בביקור הזה.');}catch{message('לא הצלחנו להציג את הלבוש.');}};$('items').prepend(b);}}
 }
 function syncStreetUI(){
+ $('size').max=String(maxObjectWidth());
  const isStreet=scene==='shops';
  document.body.dataset.streetArranging=String(isStreet&&editing);
  $('locations').hidden=isStreet&&!editing;
@@ -127,7 +129,7 @@ function syncStreetUI(){
  $('tailor-visit').hidden=scene!=='tailor';
 }
 function navigate(id){if(!Object.hasOwn(locations,id))id='shops';clearTimeout(arrival);document.body.dataset.motionWorld=id;scene=id;$('stage').dataset.scene=id;group=null;page=0;selected=null;$('title').textContent=locations[id];history.replaceState(null,'','?scene='+id+(new URLSearchParams(location.search).get('animationEdit')==='1'?'&animationEdit=1':''));for(const b of $('locations').children)b.setAttribute('aria-current',String(b.dataset.scene===id));
- let hasSaved=false;try{const saved=JSON.parse(localStorage.getItem(key()));hasSaved=Array.isArray(saved);objects=hasSaved?saved.filter(o=>catalog.groups.some(g=>g.parts.some(p=>p.asset===o.asset))&&['x','y','width','rotation','layer'].every(k=>Number.isFinite(o[k]))&&o.width>=40&&o.width<=650&&o.x>=0&&o.x<=100&&o.y>=0&&o.y<=100).slice(0,60):[];}catch{objects=[];}
+ let hasSaved=false;try{const saved=JSON.parse(localStorage.getItem(key()));hasSaved=Array.isArray(saved);objects=hasSaved?saved.filter(o=>catalog.groups.some(g=>g.parts.some(p=>p.asset===o.asset))&&['x','y','width','rotation','layer'].every(k=>Number.isFinite(o[k]))&&o.width>=40&&o.width<=maxObjectWidth()&&o.x>=0&&o.x<=100&&o.y>=0&&o.y<=100).slice(0,60):[];}catch{objects=[];}
  street.setActive(scene==='shops');
  syncStreetUI();
  if(!hasSaved)initial();render();shelf();
