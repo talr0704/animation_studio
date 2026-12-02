@@ -1,9 +1,8 @@
-<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>אופים עם מומו</title><link rel="stylesheet" href="popa-browser.css"><link rel="stylesheet" href="game/baking/bakery.css?v=kitchen1"><script type="module" src="shared/scene-motion.js?v=timeline3"></script></head>
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>אופים עם מומו</title><link rel="stylesheet" href="game/baking/bakery.css?v=kitchen2"><script type="module" src="shared/scene-motion.js?v=kitchen2"></script></head>
 <body>
-<header><a href="game.html">הביתה</a><h1>אופים עם מומו</h1><a href="world.html?scene=bakery">מדף האביזרים</a></header>
+<header class="kitchen-nav"><a href="game.html" id="return">הביתה</a><h1>אופים עם מומו</h1><div data-scene-editor-toggle-slot></div></header>
 <div class="recipe-card"><h2 id="instruction">טוענים את המטבח…</h2><p id="inventory"></p><p id="saved" role="status" aria-live="polite"></p></div>
 <main id="kitchen" aria-label="מטבח האפייה">
-  <div id="popa" aria-label="פופה"></div>
   <div id="momo" aria-label="מומו"></div>
   <div id="stations" aria-label="משטח האפייה">
     <button id="basket" type="button" draggable="true"><span class="art"><img data-art="garden:basket" alt=""><span id="basket-berries"></span></span><span class="label">תותים בסל</span></button>
@@ -12,10 +11,19 @@
     <button id="finish" type="button"><span class="art"><img id="plate" data-art="ingredients:plate" alt=""><img id="cake" data-art="ingredients:sponge" alt="" hidden><img id="icing" data-art="ingredients:icing" alt="" hidden><img id="topping" data-art="ingredients:strawberry" alt="" hidden><img id="box" data-art="pack:part-17" alt="" hidden><img id="ribbon" data-art="pack:part-18" alt="" hidden></span><span class="label">קישוט ואריזה</span></button>
   </div>
   <section class="pantry" aria-label="מרכיבי המזווה">
-    <button id="flour" type="button"><img data-art="ingredients:flour-bag" alt=""><span>להוסיף קמח</span></button>
-    <button id="egg" type="button"><img data-art="ingredients:egg" alt=""><span>להוסיף ביצה</span></button>
-    <button id="milk" type="button"><img data-art="ingredients:milk-jug" alt=""><span>להוסיף חלב</span></button>
+    <button id="flour" type="button"><img id="ingredient-flour" data-art="ingredients:flour-bag" alt=""><span>להוסיף קמח</span></button>
+    <button id="egg" type="button"><img id="ingredient-egg" data-art="ingredients:egg" alt=""><span>להוסיף ביצה</span></button>
+    <button id="milk" type="button"><img id="ingredient-milk" data-art="ingredients:milk-jug" alt=""><span>להוסיף חלב</span></button>
   </section>
+  <img id="player-paw" data-scene-motion-secondary src="assets/scenes/manicure/paw/paw.png" alt="" aria-label="הכף של פופה" hidden>
   <img id="flying-berry" data-art="ingredients:strawberry" alt="" hidden>
 </main>
-<footer><p id="hint">אפשר ללחוץ על הסל או לגרור אותו אל הקערה.</p><a href="game.html" id="return">חזרה לפופה ולמומו</a></footer><script src="vendor/gsap.min.js"></script><script type="module" src="game/baking/bakery.js?v=kitchen1"></script></body></html>
+<footer class="kitchen-footer">
+  <p id="hint"></p>
+  <button type="button" id="practice" hidden>לתרגל שוב</button>
+  <a href="bakery.html" id="exit-practice" hidden>חזרה לאפייה בסיפור</a>
+  <a href="world.html?scene=bakery">מדף האביזרים</a>
+</footer>
+<script src="vendor/gsap.min.js"></script>
+<script type="module" src="game/baking/bakery.js?v=kitchen2"></script>
+</body></html>

@@ -28,5 +28,22 @@ with sync_playwright() as p:
   page.set_viewport_size({'width':w,'height':h});page.evaluate('window.dispatchEvent(new Event("resize"))');page.screenshot(path=f'/tmp/popa-baking-{w}.png');assert page.evaluate('document.documentElement.scrollWidth')<=w
   if h<520:assert page.locator('footer').bounding_box()['y']+page.locator('footer').bounding_box()['height']<=h+1
  page.locator('#return').click();page.wait_for_selector('#loading',state='hidden');assert 'למסור את העוגה' in page.locator('#first-quest').text_content()
+ # A completed story save can launch and restart a full practice round.
+ saved=state()
+ page.set_viewport_size({'width':390,'height':844})
+ page.goto(base+'bakery.html',wait_until='networkidle');page.wait_for_selector('body[data-ready=true]')
+ page.locator('#practice').click();assert 'practice=1' in page.url;assert page.locator('#basket-berries img').count()==3
+ box=page.locator('#kitchen').bounding_box()
+ assert (box['x'],box['y'],box['width'],box['height'])==(0,0,390,844)
+ page.locator('#basket').click();assert page.locator('#player-paw').evaluate('el=>el.getAnimations().length')==1
+ page.locator('#practice').click();assert page.locator('#bowl-berries img').count()==0
+ for _ in range(3):page.locator('#basket').click()
+ for ingredient in ['flour','egg','milk']:page.locator('#'+ingredient).click()
+ for _ in range(3):page.locator('#bowl').click()
+ page.locator('#oven').click();page.clock.run_for(8100);page.locator('#oven').click()
+ page.locator('#finish').click();page.locator('#finish').click()
+ assert 'לתרגול' in page.locator('#instruction').inner_text();assert state()==saved
+ page.locator('#exit-practice').click();page.wait_for_selector('body[data-ready=true]')
+ assert page.locator('#finish').is_disabled();assert state()==saved
  assert not errors,errors;assert not failed,failed;b.close()
-print('PASS real crop-to-kitchen journey, click/drag ingredients, reload, mixing, persistent oven, decoration and single packaged cake with Momo')
+print('PASS real crop-to-kitchen journey, click/drag ingredients, reload, mixing, persistent oven, decoration and single packaged cake with Momo, full-screen first person and isolated practice reset')
