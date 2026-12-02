@@ -61,7 +61,6 @@
     },
     {
       "id": "bakery",
-      "assets": ["assets/scenes/manicure/paw/paw.png"],
       "background": "assets/scenes/bakery/מטבח צבעוני עם משטח עץ מואר.png",
       "sceneMotion": "assets/scenes/bakery/animations/in-scene.json",
       "animationEditor": "bakery.html?animationEdit=1"

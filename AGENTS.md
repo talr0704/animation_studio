@@ -9,3 +9,5 @@ Distinguish local drafts, review-only animations, and published game data. Prese
 ## Game immersion
 
 Design game scenes to fill the viewport with the illustrated world and keep navigation and instructions in compact overlays. Stage player actions from the player's first-person point of view, with paws or hands entering from the foreground and interacting with props at their positions in the room. Keep companions visible within the scene.
+
+In the kitchen, the player interacts directly with the ingredients and tools through dragging or clicking. Keep the first-person view free of a visible player hand or paw.

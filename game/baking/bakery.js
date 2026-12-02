@@ -19,7 +19,7 @@ function startPractice(){
 }
 if(new URLSearchParams(location.search).get('practice')==='1')startPractice();
 const kitchen=$('kitchen');
-const transientIds=['flying-berry','oven-steam','player-paw','shell-left','shell-right','flour-fall','milk-stream'];
+const transientIds=['flying-berry','oven-steam','shell-left','shell-right','flour-fall','milk-stream'];
 let gesture=null,suppressClick=false;
 const motions=new Map();
 let momo,view,timer,unsubscribe,dragging=false,editorPreview=null;
@@ -93,11 +93,6 @@ function motion(id,frames,duration,{preview=false}={}){
   if(id==='flying-berry')delete $('bowl-berries').dataset.inFlight;
  };
 }
-const reachTargets={
- berry:['basket',.54,.44,530],mix:['whisk',.81,.15,500],
- bake:['oven-door',.52,.23,680],take:['oven-door',.52,.23,680],
- decorate:['topping',.56,.42,420],pack:['ribbon',.6,.48,460]
-};
 function playAction(action,preview=false,berrySource,drop){
  if(!preview&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const options={preview};
@@ -118,8 +113,8 @@ function playAction(action,preview=false,berrySource,drop){
    bowlBerries.dataset.inFlight='';
    motion(berry.id,[
     {transform:`translate(${startX}px,${startY}px) scale(${startScale})`,offset:0},
-    {transform:`translate(${startX}px,${startY}px) scale(${startScale})`,offset:.52},
-    {transform:`translate(${(startX+endX)/2}px,${(startY+endY)/2-arc}px) rotate(24deg) scale(${(startScale+endScale)/2})`,offset:.72},
+    {transform:`translate(${startX}px,${startY}px) scale(${startScale})`,offset:.12},
+    {transform:`translate(${(startX+endX)/2}px,${(startY+endY)/2-arc}px) rotate(24deg) scale(${(startScale+endScale)/2})`,offset:.58},
     {transform:`translate(${endX}px,${endY}px) scale(${endScale})`,offset:1}
    ],460,options);
   }else{
@@ -138,11 +133,7 @@ function playAction(action,preview=false,berrySource,drop){
  if(action==='take')motion('cake',[{translate:'-45% 9%',opacity:0},{translate:'0 -10%',opacity:1},{translate:'0 0',opacity:1}],520,options);
  if(action==='decorate')motion('topping',[{translate:'0 -85%',opacity:0},{translate:'0 5%',opacity:1},{translate:'0 0',opacity:1}],350,options);
  if(action==='pack')motion('ribbon',[{scale:'.7',opacity:0},{scale:'1.13',opacity:1},{scale:'1',opacity:1}],420,options);
- if(pantryActions.has(action)){
-  pourIngredient(action,options,drop);
-  return;
- }
- reach(action,options);
+ if(pantryActions.has(action))pourIngredient(action,options,drop);
 }
 function effectShift(id){
  const node=$(id);
@@ -206,53 +197,6 @@ function pourIngredient(action,options,drop){
   ],850,options);
   motion('batter',[{opacity:0,offset:0},{opacity:0,offset:.53},{opacity:.46,offset:.78},{opacity:.46,offset:1}],850,options);
  }
- const grip=action==='egg'?.94:action==='milk'?.82:.72;
- const paw=$('player-paw');
- motions.get(paw.id)?.cancel();paw.hidden=false;
- const start=paw.getBoundingClientRect();
- const gripPose=(dx,dy,angle=0)=>{
-  const radians=angle*Math.PI/180,c=Math.cos(radians),s=Math.sin(radians);
-  const gripX=source.width*(grip-.5),gripY=source.height*.08;
-  return pawPose(start,source.left+source.width/2+dx+gripX*c-gripY*s,
-   source.top+source.height/2+dy+gripX*s+gripY*c,.69);
- };
- const hand=[
-  {transform:drop?gripPose(drop.x,drop.y):'translateY(0)',offset:0},
-  {transform:gripPose(x,y),offset:.28},
-  {transform:gripPose(x,y,tilt),offset:.44},
-  {transform:gripPose(x,y,tilt),offset:.72},
-  {transform:'translateY(0)',offset:1}
- ];
- hand.sceneMotionName='מזיגה לקערה · '+action;
- motion(paw.id,hand,850,options);
-}
-function pawPose(base,x,y,width=1){
- const distance=base.top-y;
- const stretch=Math.max(1,distance/(base.height*.89));
- return `translate(${x-base.left-base.width*.5}px,${-distance-base.height*stretch*.04}px) scale(${width}, ${stretch})`;
-}
-function reach(action,options){
- const [target,u,v,duration]=reachTargets[action];
- const paw=$('player-paw');
- motions.get(paw.id)?.cancel();
- paw.hidden=false;
- const start=paw.getBoundingClientRect(),node=$(target);
- // Use the unanimated target geometry so replaying a motion does not shift its reach.
- const anchor=(target==='basket'?node:node.offsetParent).getBoundingClientRect();
- const left=anchor.left+(target==='basket'?0:node.offsetLeft);
- const top=anchor.top+(target==='basket'?0:node.offsetTop);
- const x=left+node.offsetWidth*u-start.left-start.width*.5;
- const distance=start.top-top-node.offsetHeight*v;
- const stretch=Math.max(1,distance/(start.height*.89));
- const y=-distance-start.height*stretch*.04;
- const frames=[
-  {transform:`translate(${x}px,0)`,offset:0},
-  {transform:`translate(${x}px,${y}px) scaleY(${stretch})`,offset:.45},
-  {transform:`translate(${x}px,${y}px) scaleY(${stretch})`,offset:.66},
-  {transform:`translate(${x}px,0)`,offset:1}
- ];
- frames.sceneMotionName='הושטת כף · '+action;
- motion(paw.id,frames,duration,options);
 }
 function act(action,{manual=false,drop}={}){
  if(window.popaSceneAnimations?.active)return false;
@@ -281,8 +225,8 @@ function endGesture(){
  delete kitchen.dataset.dragging;
  delete button.dataset.held;
  $('bowl').classList.remove('drop-target');
- for(const node of [image,$('batter'),$('player-paw')])node.style.transform='';
- if(!motions.has('player-paw'))$('player-paw').hidden=true;
+ image.style.transform='';
+ if(image.id==='whisk')$('batter').style.transform='';
 }
 kitchen.addEventListener('pointerdown',event=>{
  if(!event.isPrimary||event.button!==0)return;
@@ -307,20 +251,16 @@ kitchen.addEventListener('pointermove',event=>{
   kitchen.setPointerCapture(event.pointerId);
   kitchen.dataset.dragging='';
   drag.button.dataset.held=drag.mixing?'whisk':'ingredient';
-  for(const id of [drag.image.id,'player-paw',...(drag.mixing?['batter']:[])]){
+  for(const id of [drag.image.id,...(drag.mixing?['batter']:[])]){
    motions.get(id)?.cancel();
    motions.delete(id);
   }
-  $('player-paw').hidden=false;
-  drag.hand=$('player-paw').getBoundingClientRect();
-  drag.anchor=drag.image.getBoundingClientRect();
   drag.bowl=$('bowl').getBoundingClientRect();
  }
  if(drag.mixing){
   stir(drag,event);
  }else{
   drag.image.style.transform=`translate(${dx}px,${dy}px)`;
-  $('player-paw').style.transform=pawPose(drag.hand,drag.anchor.left+drag.anchor.width*.63+dx,drag.anchor.top+drag.anchor.height*.58+dy);
   $('bowl').classList.toggle('drop-target',insideBowl(event,drag.bowl));
  }
 });
@@ -331,7 +271,6 @@ function stir(drag,event){
  const limit=value=>Math.max(-1,Math.min(1,value));
  const dx=limit(x)*bowl.width*.13,dy=limit(y)*bowl.height*.075;
  drag.image.style.transform=`translate(${dx}px,${dy}px) rotate(${limit(x)*23}deg)`;
- $('player-paw').style.transform=pawPose(drag.hand,drag.anchor.left+drag.anchor.width*.81+dx,drag.anchor.top+drag.anchor.height*.15+dy);
  $('batter').style.transform=`translate(${limit(x)*7}%, ${limit(y)*8}%) rotate(${limit(x)*10}deg) scale(${1.05+Math.abs(limit(x))*.07}, .93)`;
  const radius=Math.hypot(x,y);
  if(radius<.22||radius>1.4){
@@ -396,7 +335,6 @@ for(const button of document.querySelectorAll('#stations button,.pantry button')
 try{
  const response=await fetch(new URL('assets/world/catalog.json',root));if(!response.ok)throw Error('לא ניתן לטעון את איורי המטבח');catalog=await response.json();
  await Promise.all([...document.querySelectorAll('[data-art]')].map(async img=>{img.src=asset(img.dataset.art);await img.decode();}));
- await $('player-paw').decode();
  const review=await (await fetch(new URL('assets/characters/momo/animations/review.json',root))).json();
  view=await mountLayeredCharacter($('momo'),{assemblyUrl:new URL('assets/characters/momo/assembly.json',root),expectedId:'momo',motionRig:true,headFollowers:review.headFollowers});
  const face=await mountMomoExpressions({images:new Map([...view.nodes].map(([id,n])=>[id,n.img])),groups:new Map([...view.nodes].map(([id,n])=>[id,n.group])),getScaleY:id=>momo?.poses[id]?.scaleY??1});

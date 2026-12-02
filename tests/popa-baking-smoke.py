@@ -35,7 +35,8 @@ with sync_playwright() as p:
  page.locator('#practice').click();assert 'practice=1' in page.url;assert page.locator('#basket-berries img').count()==3
  box=page.locator('#kitchen').bounding_box()
  assert (box['x'],box['y'],box['width'],box['height'])==(0,0,390,844)
- page.locator('#basket').click();assert page.locator('#player-paw').evaluate('el=>el.getAnimations().length')==1
+ page.locator('#basket').click();assert page.locator('#flying-berry').evaluate('el=>el.getAnimations().length')==1
+ assert page.locator('#player-paw').count()==0
  page.locator('#practice').click();assert page.locator('#bowl-berries img').count()==0
  for _ in range(3):page.locator('#basket').click()
  for ingredient in ['flour','egg','milk']:page.locator('#'+ingredient).click()
