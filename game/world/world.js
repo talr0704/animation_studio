@@ -1,7 +1,7 @@
 import {progressStore,readProfile,actionId} from '../progress/store.js?v=3';
 import {createPopa} from '../../popa-browser.js?v=scene1';
 import {createWardrobe} from '../wardrobe.js?v=world-art10';
-import {createStreet,STREET_WIDTH,STREET_HEIGHT} from './street.js?v=street-scale';
+import {createStreet,STREET_WIDTH,STREET_HEIGHT} from './street.js?v=wide-art';
 const $=id=>document.getElementById(id),root=new URL('../../',import.meta.url);
 const locations={shops:'הרחוב והחנויות',bakery:'מטבח האפייה',tailor:'סטודיו התפירה',wardrobe:'בגדים חדשים',post:'בית הדואר', 'home-care':'טיפול בבית',party:'מסיבת תותים',achievements:'תגים ומטבעות',garden:'כלי הגינה'};
 const names={'bed-frame':'ערוגה','watering-can':'משפך','strawberry':'תות','bowl':'קערה','whisk':'מטרפה','oven':'תנור','flour-bag':'קמח','egg':'ביצה','milk':'חלב','milk-jug':'כד חלב','fridge':'מקרר','door':'דלת','sponge':'בסיס עוגה','icing':'ציפוי','bakery-front':'מאפייה','tailor-front':'חנות תפירה','seed-bag':'זרעי תות','basket':'סל','apple':'תפוח','piping-bag':'שק זילוף','counter-frame':'ארונית מטבח','counter-top':'משטח עבודה','plant-grown':'שתיל תות','leaf':'עלה','flower':'פרח'};
@@ -20,13 +20,13 @@ function add(part,{x=50,y=48,width=180}={}){if(objects.length>=60){message('אפ
 function initial(){
  objects=[];const insert=(g,id,x,y,width)=>{const p=asset(g,id);if(p)objects.push({id:crypto.randomUUID(),asset:p.asset,x,y,width,rotation:0,layer:objects.length+1});};
  if(scene==='shops'){
-  for(const [part,x] of [['bakery-front',27],['tailor-front',66]]){
-   const width=785,[artWidth,artHeight]=asset('17-storefronts',part).size;
+  for(const [part,x] of [['bakery-front',25],['tailor-front',70]]){
+   const width=685,[artWidth,artHeight]=asset('17-storefronts',part).size;
    const height=width*artHeight/artWidth;
-   insert('17-storefronts',part,x,100*(701-height*.48)/STREET_HEIGHT,width);
+   insert('17-storefronts',part,x,100*(729-height*.48)/STREET_HEIGHT,width);
   }
-  insert('17-storefronts','bench',46,77.1,272);
-  insert('17-storefronts','plant',87,76.8,115);
+  insert('17-storefronts','bench',48,83,240);
+  insert('17-storefronts','plant',94,81,100);
  }
  if(scene==='bakery'){
   insert('08-oven-and-counter','oven',66,55,182);

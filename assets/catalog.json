@@ -67,7 +67,7 @@
     },
     {
       "id": "shops",
-      "background": "assets/scenes/shops/background/neighborhood.png",
+      "background": "assets/scenes/shops/background/neighborhood-wide.png",
       "sceneMotion": "assets/scenes/world/animations/shops.json",
       "animationEditor": "world.html?scene=shops&animationEdit=1"
     },

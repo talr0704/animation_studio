@@ -1,6 +1,6 @@
 export const STREET_HEIGHT=900;
-export const STREET_WIDTH=STREET_HEIGHT*2164/727;
-const WALK_Y=790;
+export const STREET_WIDTH=STREET_HEIGHT*1836/857;
+const WALK_Y=814;
 const SPEED=440;
 const arrows={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1};
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
@@ -20,7 +20,7 @@ export function createStreet({stage,actor,popa,controls,enterNearest,onManualMov
 
  function measure(){
   const width=stage.clientWidth,height=stage.clientHeight;
-  scale=Math.max(width*1.1/STREET_WIDTH,height*.70/STREET_HEIGHT);
+  scale=Math.max(width*1.1/STREET_WIDTH,height/STREET_HEIGHT);
   top=height-STREET_HEIGHT*scale;
   stage.style.setProperty('--street-width',`${STREET_WIDTH*scale}px`);
   stage.style.setProperty('--street-height',`${STREET_HEIGHT*scale}px`);

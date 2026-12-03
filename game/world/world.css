@@ -39,7 +39,7 @@ body[data-motion-world=shops] #title {
   inset: 0;
   margin: 0;
   overflow: clip;
-  --street-image: url('../../assets/scenes/shops/background/neighborhood.png');
+  --street-image: url('../../assets/scenes/shops/background/neighborhood-wide.png');
   background: linear-gradient(#6fc6ee, #82cfef 33%, #92d6f1);
   direction: ltr;
   isolation: isolate;
@@ -54,7 +54,6 @@ body[data-motion-world=shops] #title {
   top: var(--street-top, 0);
   height: var(--street-height, 100%);
   background: var(--street-image) center / 100% 100% no-repeat;
-  mask-image: linear-gradient(to bottom, transparent, black min(8svh, 70px));
 }
 #stage[data-scene=shops] #popa { bottom: auto; transform: translate(-50%, -96%); }
 #stage[data-scene=shops] #popa[data-facing=left] .popa-browser { transform: scaleX(-1); }
