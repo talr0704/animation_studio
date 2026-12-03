@@ -3,7 +3,7 @@ import {createWardrobe} from '../wardrobe.js?v=world-art10';
 import {readProfile} from '../progress/store.js?v=3';
 
 const $=id=>document.getElementById(id),shop=$('tailor-shop'),machine=$('sewing-machine');
-const swatches=[...shop.querySelectorAll('[data-fabric]')];
+const swatches=[...shop.querySelectorAll('[data-fabric]')],tryBow=$('try-bow'),fitting=$('fitting-popa');
 const editor=window.popaSceneAnimations;
 const initial=()=>({tone:null,stitches:0,fitted:false});
 let state=initial(),preview=null,popa,wardrobe,fittedBow,flowerLayer,flowerImage,baseDepth,observer;
@@ -20,7 +20,7 @@ function render(){
  if(tone)$('machine-fabric').src=swatches.find(button=>button.dataset.fabric===tone).firstElementChild.src;
  $('machine-fabric').hidden=!tone||complete;
  $('machine-seam').hidden=!stitches||complete;
- $('machine-seam').style.setProperty('--stitched',stitches);
+ $('machine-seam').style.setProperty('--stitched',stitches/3);
  machine.disabled=!tone||complete;
  machine.setAttribute('aria-busy',String(busy));
  $('try-bow').hidden=!complete||fitted;
@@ -30,7 +30,7 @@ function render(){
  flowerImage.hidden=fitted;
  flowerLayer.style.zIndex=fitted?'100000':baseDepth;
  $('restart-tailor').hidden=!complete;
- $('tailor-instruction').textContent=fitted?'פופה מודדת את הסרט שתפרת':complete?'הסרט מוכן! לחצי עליו כדי למדוד אותו על פופה':tone?
+ $('tailor-instruction').textContent=fitted?'פופה מודדת את הסרט שתפרת':complete?'הסרט מוכן! גררי אותו אל פופה או לחצי עליו':tone?
   `לחצי על מכונת התפירה · ${stitches} מתוך 3`:'בחרי בד או גררי אותו אל מכונת התפירה';
 }
 
@@ -47,6 +47,7 @@ function stop(){
  busy=false;
  for(const motion of motions.values())motion.cancel();
  motions.clear();
+ fitting.classList.remove('fitting-in-motion');
 }
 function transfer(source,previewing=false){
  const fabric=$('machine-fabric').getBoundingClientRect();
@@ -66,11 +67,21 @@ function selectFabric(button,source=button.getBoundingClientRect()){
 function stitch(previewing=false){
  const needle=$('machine-needle').offsetHeight;
  const fabric=$('machine-fabric').offsetWidth;
- const fall=`0px ${needle*.29}px`;
+ const fall=`0px ${needle*.29}px`,feed=`${-fabric*.13}px 0px`;
+ const from=(preview??state).stitches/3,to=from+1/3;
+ const seam=$('machine-seam');
+ const seamMotion=animate('machine-seam',[
+  {scale:`${from} 1`,translate:'0px 0px',offset:0},
+  {scale:`${from} 1`,translate:'0px 0px',offset:.24},
+  {scale:`${(from+to)/2} 1`,translate:feed,offset:.55},
+  {scale:`${to} 1`,translate:'0px 0px',offset:1}
+ ],440,previewing);
+ if(seamMotion)seam.hidden=false;
  return [
   animate('machine-needle',[{translate:'0px 0px'},{translate:fall},{translate:'0px 0px'},{translate:fall},{translate:'0px 0px'}],440,previewing),
   animate('machine-wheel',[{rotate:'0deg'},{rotate:'156deg'}],440,previewing),
-  animate('machine-fabric',[{translate:'0px 0px'},{translate:`${-fabric*.13}px 0px`},{translate:'0px 0px'}],440,previewing)
+  animate('machine-fabric',[{translate:'0px 0px'},{translate:feed},{translate:'0px 0px'}],440,previewing),
+  seamMotion
  ];
 }
 function reveal(id,previewing=false){
@@ -101,14 +112,29 @@ machine.addEventListener('click',event=>{
  if(event.detail!==0&&(event.pointerType==='touch'||performance.now()-lastTouch<450))return;
  sew();
 });
-$('try-bow').addEventListener('click',()=>{
- if(editor?.active||state.stitches!==3)return;
+function fitBow(source=tryBow.getBoundingClientRect()){
+ if(editor?.active||state.stitches!==3||state.fitted)return;
  state.fitted=true;
  render();
- reveal('fitted-bow');
+ animateFitting(source);
  popa.play('happy');
  $('restart-tailor').focus({preventScroll:true});
-});
+}
+function animateFitting(source,previewing=false){
+ const destination=fittedBow.getBoundingClientRect();
+ const scale=destination.width/fittedBow.offsetWidth;
+ const dx=(source.left+source.width/2-destination.left-destination.width/2)/scale;
+ const dy=(source.top+source.height/2-destination.top-destination.height/2)/scale;
+ const size=source.width/destination.width;
+ const motion=animate('fitted-bow',[
+  {transform:`translate(${dx}px,${dy}px) scale(${size})`},
+  {transform:'translate(0px, 0px) scale(1)'}
+ ],390,previewing);
+ if(!motion)return;
+ fitting.classList.add('fitting-in-motion');
+ const settle=()=>{if(motions.get('fitted-bow')===motion)fitting.classList.remove('fitting-in-motion');};
+ motion.finished.then(settle,settle);
+}
 $('restart-tailor').addEventListener('click',()=>{
  if(editor?.active)return;
  stop();
@@ -117,16 +143,19 @@ $('restart-tailor').addEventListener('click',()=>{
  swatches[0].focus({preventScroll:true});
 });
 
-for(const button of swatches){
- button.disabled=true;
+for(const button of swatches)button.disabled=true;
+for(const button of [...swatches,tryBow]){
  button.addEventListener('click',event=>{
-  if(!suppressClick||event.detail===0)selectFabric(button);
+  if(!suppressClick||event.detail===0){
+   if(button===tryBow)fitBow();
+   else selectFabric(button);
+  }
   suppressClick=false;
  });
  button.addEventListener('pointerdown',event=>{
-  if(!event.isPrimary||event.button!==0||button.disabled||editor?.active)return;
+  if(drag||!event.isPrimary||event.button!==0||button.disabled||editor?.active)return;
   suppressClick=false;
-  drag={button,id:event.pointerId,x:event.clientX,y:event.clientY,active:false};
+  drag={button,target:button===tryBow?fitting:machine,id:event.pointerId,x:event.clientX,y:event.clientY,active:false};
  });
 }
 shop.addEventListener('pointermove',event=>{
@@ -139,24 +168,26 @@ shop.addEventListener('pointermove',event=>{
   drag.button.setPointerCapture(event.pointerId);
  }
  drag.button.dataset.held='';
- drag.button.style.transform=`translate(${dx}px,${dy}px)`;
- machine.classList.toggle('drop-target',overMachine(event));
+ drag.button.style.translate=`${dx}px ${dy}px`;
+ drag.target.classList.toggle('drop-target',overTarget(drag.target,event));
 });
-function overMachine(event){
- const target=machine.getBoundingClientRect();
+function overTarget(node,event){
+ const target=node.getBoundingClientRect();
  return event.clientX>=target.left&&event.clientX<=target.right&&event.clientY>=target.top&&event.clientY<=target.bottom;
 }
 function endDrag(event,accept=false){
  if(!drag||drag.id!==event.pointerId)return;
- const {button,active}=drag;
+ const {button,target,active}=drag;
  const source=button.getBoundingClientRect();
- const dropped=accept&&active&&overMachine(event);
+ const dropped=accept&&active&&overTarget(target,event);
  drag=null;
  if(button.hasPointerCapture(event.pointerId))button.releasePointerCapture(event.pointerId);
- button.style.transform='';
+ button.style.translate='';
  delete button.dataset.held;
- machine.classList.remove('drop-target');
- if(dropped){selectFabric(button,source);machine.focus({preventScroll:true});}
+ target.classList.remove('drop-target');
+ if(!dropped)return;
+ if(button===tryBow)fitBow(source);
+ else{selectFabric(button,source);machine.focus({preventScroll:true});}
 }
 shop.addEventListener('pointerup',event=>endDrag(event,true));
 shop.addEventListener('pointercancel',endDrag);
@@ -197,7 +228,15 @@ try{
  editor?.registerAction('tailor:fabric','העברת בד למכונה',review({},()=>transfer(swatches[2].getBoundingClientRect(),true)));
  editor?.registerAction('tailor:sew','תפירה במכונה',review({stitches:1},()=>stitch(true)));
  editor?.registerAction('tailor:finish','חשיפת הסרט',review({stitches:3},()=>reveal('finished-bow',true)));
- editor?.registerAction('tailor:fit','מדידת הסרט על פופה',review({stitches:3,fitted:true},()=>reveal('fitted-bow',true)));
+ editor?.registerAction('tailor:fit','מדידת הסרט על פופה',()=>{
+  stop();
+  preview={tone:'lilac',stitches:3,fitted:false};
+  render();
+  const source=tryBow.getBoundingClientRect();
+  preview.fitted=true;
+  render();
+  animateFitting(source,true);
+ });
  document.addEventListener('popa:scene-edit',()=>{
   if(drag)endDrag({pointerId:drag.id});
   stop();

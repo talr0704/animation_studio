@@ -82,7 +82,7 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
   position: absolute; z-index: 5; left: 78%; bottom: calc(var(--table-front) + 1%);
   width: clamp(61px,10cqw,160px); transform: translateX(-50%);
 }
-#try-bow img { display: block; width: 100%; }
+#try-bow img { display: block; width: 100%; pointer-events: none; }
 #sewing-machine:enabled,#try-bow { filter: drop-shadow(0 0 5px #fff7b2); }
 #sewing-machine:disabled { cursor: default; }
 [data-fabric-tone=coral] { filter: hue-rotate(60deg) saturate(1.25); }
@@ -110,14 +110,20 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
   .shop-header h1,.shop-header [data-scene-editor-toggle-slot] .scene-motion-toggle,.shop-header a { font-size: 11px; padding: 6px; }
   #tailor-instruction { top: 48px; }
 }
-.swatches button { touch-action: none; }
+.swatches button, #try-bow { touch-action: none; }
 .swatches:has([data-held]) { z-index: 7; }
-.swatches button[data-held] { cursor: grabbing; }
+.swatches button[data-held], #try-bow[data-held] { cursor: grabbing; }
+#try-bow[data-held] { z-index: 7; }
+#fitting-popa.fitting-in-motion { z-index: 6; }
+#fitting-popa.fitting-in-motion .popa-browser { overflow: visible; }
+#fitting-popa.drop-target { filter: drop-shadow(0 0 7px #fffbb1); }
 #sewing-machine.drop-target { filter: drop-shadow(0 0 7px #fffbb1); }
 
 #machine-seam {
   position: absolute; z-index: 5; pointer-events: none;
-  left: 22%; top: 84%; width: calc(var(--stitched, 0) * 7%);
+  left: 22%; top: 84%; width: 21%;
+  scale: var(--stitched, 0) 1;
+  transform-origin: left center;
   border-top: 2px dashed #fff3d0;
   filter: drop-shadow(0 1px #73436575);
 }

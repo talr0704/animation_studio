@@ -24,6 +24,7 @@ with sync_playwright() as p:
         page.locator('#sewing-machine').click()
         if turn<3:
             page.wait_for_function("n=>document.getElementById('tailor-instruction').textContent.includes(n+' מתוך 3')",arg=turn)
+            assert page.locator('#machine-seam').is_visible()
     page.locator('#try-bow').click()
     assert page.locator('#fitted-bow').is_visible()
     assert page.locator('#fitted-bow').get_attribute('data-fabric-tone')=='coral'
@@ -51,16 +52,23 @@ with sync_playwright() as p:
     machine=phone.locator('#sewing-machine').bounding_box()
     def center(box):
         return box['x']+box['width']/2,box['y']+box['height']/2
-    x1,y1=center(fabric)
-    x2,y2=center(machine)
-    cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x1,'y':y1}]})
-    for step in range(1,8):
-        cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x1+(x2-x1)*step/7,'y':y1+(y2-y1)*step/7}]})
-    cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+    def drag_touch(source,destination):
+        x1,y1=center(source)
+        x2,y2=center(destination)
+        cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x1,'y':y1}]})
+        for step in range(1,8):
+            cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x1+(x2-x1)*step/7,'y':y1+(y2-y1)*step/7}]})
+        cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+    drag_touch(fabric,machine)
     assert phone.locator('[data-fabric="mint"]').get_attribute('aria-pressed')=='true'
     for _ in range(3):
         phone.locator('#sewing-machine').tap()
-    phone.locator('#try-bow').tap()
+    phone.locator('#try-bow').wait_for()
+    bow=phone.locator('#try-bow').bounding_box()
+    drag_touch(bow,{'x':30,'y':250,'width':2,'height':2})
+    assert phone.locator('#try-bow').is_visible()
+    drag_touch(bow,phone.locator('#fitting-popa').bounding_box())
+    assert phone.locator('#fitted-bow').is_visible()
     assert phone.locator('#fitted-bow').get_attribute('data-fabric-tone')=='mint'
     assert phone.evaluate('document.documentElement.scrollWidth')==390
     phone.get_by_role('link',name='לרחוב').click()

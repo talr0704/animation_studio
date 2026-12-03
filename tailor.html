@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>חנות התפירה של פופה</title>
   <link rel="stylesheet" href="popa-browser.css">
-  <link rel="stylesheet" href="game/tailor/tailor.css?v=full-scene">
+  <link rel="stylesheet" href="game/tailor/tailor.css?v=sewn-bow">
   <script type="module" src="shared/scene-motion.js?v=tailor1"></script>
 </head>
 <body>
@@ -27,7 +27,7 @@
     <button id="sewing-machine" type="button" aria-label="להפעיל את מכונת התפירה" disabled>
       <img id="machine-needle" src="assets/scenes/tailor/props/12-tailor-studio/images/part-03.png" alt="">
       <img id="machine-fabric" src="assets/scenes/tailor/props/12-tailor-studio/images/part-18.png" alt="" hidden>
-      <span id="machine-seam" aria-hidden="true" hidden></span>
+      <span id="machine-seam" data-motion-part="seam" data-scene-motion-secondary aria-hidden="true" hidden></span>
       <img id="machine-body" src="assets/scenes/tailor/props/12-tailor-studio/images/part-01.png" alt="">
       <img id="machine-wheel" src="assets/scenes/tailor/props/12-tailor-studio/images/part-02.png" alt="">
       <img id="machine-spool" src="assets/scenes/tailor/props/12-tailor-studio/images/part-04.png" alt="">
@@ -41,6 +41,6 @@
     <button id="restart-tailor" type="button" hidden>לתפור סרט נוסף</button>
   </footer>
   <script src="vendor/gsap.min.js"></script>
-  <script type="module" src="game/tailor/tailor.js?v=full-scene"></script>
+  <script type="module" src="game/tailor/tailor.js?v=sewn-bow"></script>
 </body>
 </html>
