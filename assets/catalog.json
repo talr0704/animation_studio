@@ -80,6 +80,18 @@
   ],
   "props": [
     {
+      "id": "bakery.mint-oven",
+      "images": [
+        "assets/scenes/bakery/props/mint-oven/images/body.png",
+        "assets/scenes/bakery/props/mint-oven/images/burners.png",
+        "assets/scenes/bakery/props/mint-oven/images/cavity.png",
+        "assets/scenes/bakery/props/mint-oven/images/door.png",
+        "assets/scenes/bakery/props/mint-oven/images/tray.png"
+      ],
+      "animationEditor": "bakery.html?animationEdit=1",
+      "sceneMotion": "assets/scenes/bakery/animations/in-scene.json"
+    },
+    {
       "id": "salon.bow-clip",
       "images": [
         "assets/scenes/salon/props/bow-clip/images/bow-clip.png"

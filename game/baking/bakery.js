@@ -39,7 +39,7 @@ function render(){
  $('bowl').querySelector('.label').textContent=b.stage==='prep'?(b.strawberries<3?`לקערה · ${b.strawberries}/3`:`ערבוב · ${b.mixes}/3`):'הבלילה מוכנה';
  $('oven').disabled=!usable||!(b.stage==='mixed'||b.stage==='baking'&&b.ready);
  $('oven').querySelector('.label').textContent=b.stage==='baking'?b.ready?'להוציא את העוגה':`נאפה עוד ${b.seconds} שניות`:'להכניס לתנור';
- $('finish').disabled=!usable||!['baked','decorated'].includes(b.stage);
+ $('finish').disabled=!usable||!['baked','decorated'].includes(b.stage)||motions.has('cake');
  $('finish').querySelector('.label').textContent=b.stage==='decorated'?'לארוז את העוגה':b.complete?'העוגה במלאי':'לקשט בתות';
  const inBowl=['prep','mixed'].includes(b.stage);
  $('batter').hidden=!inBowl||!b.ingredients.milk;
@@ -49,8 +49,6 @@ function render(){
  for(const id of ['bowl-yolk','bowl-flour','bowl-berries'])$(id).style.opacity=b.mixes===1?'.55':'1';
  $('whisk').hidden=!['prep','mixed'].includes(b.stage);
  $('oven-cake').hidden=b.stage!=='baking';
- $('oven-glow').hidden=b.stage!=='baking';
- $('oven-door').hidden=false;
  $('plate').hidden=b.complete;$('cake').hidden=!['baked','decorated'].includes(b.stage);$('icing').hidden=b.stage!=='decorated';$('topping').hidden=$('icing').hidden;$('box').hidden=b.stage!=='packed';$('ribbon').hidden=$('box').hidden;
  berries($('basket-berries'),b.inventory);berries($('bowl-berries'),b.stage==='prep'&&b.mixes<2?b.strawberries:0);
  $('hint').textContent=!practice&&b.complete?'העוגה מוכנה למסירה למומו.':'';
@@ -91,6 +89,7 @@ function motion(id,frames,duration,{preview=false}={}){
   motions.delete(id);
   if(transientIds.includes(id))node.hidden=true;
   if(id==='flying-berry')delete $('bowl-berries').dataset.inFlight;
+  if(id==='cake')render();
  };
 }
 function playAction(action,preview=false,berrySource,drop){
@@ -126,14 +125,62 @@ function playAction(action,preview=false,berrySource,drop){
   const shift=effectShift('batter');
   motion('batter',[{translate:'0px 0px',rotate:'0deg',scale:'1'},{translate:shift(-3,5),rotate:'-8deg',scale:'1.12 .92'},{translate:'0px 0px',rotate:'0deg',scale:'1'}],500,options);
  }
- if(action==='bake'||action==='take'){
-  motion('oven-door',[{scale:'1 1'},{scale:'1 .24'},{scale:'1 1'}],680,options);
-  motion('oven-steam',[{translate:'0 30%',opacity:0},{translate:'3% -18%',opacity:.9},{translate:'26% -62%',opacity:0}],1050,options);
- }
- if(action==='take')motion('cake',[{translate:'-45% 9%',opacity:0},{translate:'0 -10%',opacity:1},{translate:'0 0',opacity:1}],520,options);
+ if(action==='bake'||action==='take')animateOven(action,options);
  if(action==='decorate')motion('topping',[{translate:'0 -85%',opacity:0},{translate:'0 5%',opacity:1},{translate:'0 0',opacity:1}],350,options);
  if(action==='pack')motion('ribbon',[{scale:'.7',opacity:0},{scale:'1.13',opacity:1},{scale:'1',opacity:1}],420,options);
  if(pantryActions.has(action))pourIngredient(action,options,drop);
+}
+function animateOven(action,options){
+ const loading=action==='bake';
+ const duration=1080;
+ const door=[
+  {'--oven-hinge':'0deg',scale:'1',offset:0},
+  {'--oven-hinge':'-104deg',scale:'1.012',offset:.27},
+  {'--oven-hinge':'-104deg',scale:'1.012',offset:.74},
+  {'--oven-hinge':'0deg',scale:'1',offset:1}
+ ];
+ door.sceneMotionName=loading?'פתיחת התנור והכנסה':'פתיחת התנור והוצאה';
+ motion('oven-door',door,duration,options);
+ const tray=$('oven-tray'),reach=tray.offsetHeight*.78;
+ const trayMotion=loading?[
+  {translate:'0px 0px',offset:0},
+  {translate:`0px ${reach}px`,offset:.34},
+  {translate:'0px 0px',offset:.66},
+  {translate:'0px 0px',offset:1}
+ ]:[
+  {translate:'0px 0px',offset:0},
+  {translate:`0px ${reach}px`,offset:.47},
+  {translate:`0px ${reach}px`,offset:.65},
+  {translate:'0px 0px',offset:1}
+ ];
+ trayMotion.sceneMotionName=loading?'הכנסת המגש':'משיכת המגש';
+ motion('oven-tray',trayMotion,duration,options);
+ if(loading){
+  const cakeMotion=trayMotion.map(frame=>({...frame}));
+  cakeMotion.sceneMotionName='עוגה על המגש';
+  motion('oven-cake',cakeMotion,duration,options);
+  return;
+ }
+ motion('oven-steam',[
+  {translate:'0px 0px',opacity:0,offset:0},
+  {translate:'0px 0px',opacity:0,offset:.27},
+  {translate:'0px -14px',opacity:.85,offset:.54},
+  {translate:'10px -30px',opacity:0,offset:1}
+ ],duration,options);
+ const plate=$('cake').getBoundingClientRect(),oven=$('oven').getBoundingClientRect();
+ const x=oven.left+oven.width*.5-plate.left-plate.width/2;
+ const y=oven.top+oven.height*.735-plate.top-plate.height/2;
+ const from=`translate(${x}px,${y}px) scale(.48)`;
+ const extended=`translate(${x}px,${y+reach}px) scale(.48)`;
+ motion('cake',[
+  {transform:from,opacity:0,offset:0},
+  {transform:from,opacity:0,offset:.13},
+  {transform:from,opacity:1,offset:.27},
+  {transform:extended,opacity:1,offset:.47},
+  {transform:extended,opacity:1,offset:.62},
+  {transform:'translate(0px, 0px) scale(1)',opacity:1,offset:1}
+ ],duration,options);
+ render();
 }
 function effectShift(id){
  const node=$(id);
@@ -334,6 +381,7 @@ kitchen.ondrop=event=>{
 for(const button of document.querySelectorAll('#stations button,.pantry button'))button.disabled=true;
 try{
  const response=await fetch(new URL('assets/world/catalog.json',root));if(!response.ok)throw Error('לא ניתן לטעון את איורי המטבח');catalog=await response.json();
+ await Promise.all([...document.querySelectorAll('#oven img[src]')].map(img=>img.decode()));
  await Promise.all([...document.querySelectorAll('[data-art]')].map(async img=>{img.src=asset(img.dataset.art);await img.decode();}));
  const review=await (await fetch(new URL('assets/characters/momo/animations/review.json',root))).json();
  view=await mountLayeredCharacter($('momo'),{assemblyUrl:new URL('assets/characters/momo/assembly.json',root),expectedId:'momo',motionRig:true,headFollowers:review.headFollowers});
