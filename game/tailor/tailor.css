@@ -77,7 +77,7 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
 #machine-spool { width: 16%; top: -23%; left: 67%; z-index: 4; }
 #machine-wheel { width: 20%; left: 78%; top: 27%; z-index: 4; }
 #machine-needle { width: 6.4%; left: 30%; top: 44%; z-index: 1; }
-#machine-fabric { width: 27%; left: 19%; top: 62%; z-index: 2; transform: scaleY(.46); transform-origin: center; }
+#machine-fabric { width: 22%; left: 21%; top: 54%; z-index: 4; transform: scaleY(.46); transform-origin: center; }
 #try-bow {
   position: absolute; z-index: 5; left: 78%; bottom: calc(var(--table-front) + 1%);
   width: clamp(61px,10cqw,160px); transform: translateX(-50%);
@@ -121,7 +121,7 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
 
 #machine-seam {
   position: absolute; z-index: 5; pointer-events: none;
-  left: 22%; top: 77%; width: 21%;
+  left: 24%; top: 70%; width: 16%;
   scale: var(--stitched, 0) 1;
   transform-origin: left center;
   border-top: 2px dashed #fff3d0;
@@ -133,4 +133,30 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
 @media (max-height: 520px), (max-width: 510px) {
   #tailor-order { top: 48px; padding-block: 4px; }
   #tailor-order:not([hidden]) + #tailor-instruction { top: 79px; }
+}
+
+#tailor-cuts {
+  position: absolute; z-index: 9; top: 61px; inset-inline: 0;
+  margin-inline: auto; width: max-content; display: flex; gap: 4px;
+  padding: 3px; background: #fff7e9f2; border: 1px solid #b58b84; border-radius: 14px;
+}
+#tailor-cuts button { background: none; border: 0; padding: 5px 10px; border-radius: 10px; }
+#tailor-cuts button[aria-pressed=true] { background: #ead2ed; }
+#tailor-cuts:not([hidden]) ~ #tailor-instruction { top: 104px; }
+#tailor-order:not([hidden]) + #tailor-cuts:not([hidden]) { top: 104px; }
+#tailor-order:not([hidden]) + #tailor-cuts:not([hidden]) ~ #tailor-instruction { top: 148px; }
+#try-bow[data-garment]:not([data-garment=""]) { width: clamp(48px, 7cqw, 110px); }
+#try-bow[data-garment]:not([data-garment=""]) img { filter: none; }
+#try-bow[data-garment]:not([data-garment=""])::after {
+  content: ''; pointer-events: none; position: absolute; inset: 0;
+  background: var(--garment-fabric) center / 24px auto;
+  mask: var(--garment-shape) center / 100% 100% no-repeat;
+  mix-blend-mode: multiply; opacity: .7;
+}
+@media (max-height: 520px), (max-width: 510px) {
+  #tailor-cuts { top: 48px; }
+  #tailor-cuts button { padding: 3px 8px; font-size: 13px; }
+  #tailor-cuts:not([hidden]) ~ #tailor-instruction,
+  #tailor-order:not([hidden]) + #tailor-cuts:not([hidden]) { top: 80px; }
+  #tailor-order:not([hidden]) + #tailor-cuts:not([hidden]) ~ #tailor-instruction { top: 114px; }
 }

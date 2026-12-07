@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>חנות התפירה של פופה</title>
   <link rel="stylesheet" href="popa-browser.css">
-  <link rel="stylesheet" href="game/tailor/tailor.css?v=tailor-orders">
+  <link rel="stylesheet" href="game/tailor/tailor.css?v=tailor-design">
   <script type="module" src="shared/scene-motion.js?v=tailor1"></script>
 </head>
 <body>
@@ -15,6 +15,11 @@
     <div data-scene-editor-toggle-slot></div>
   </header>
   <p id="tailor-order" hidden></p>
+  <div id="tailor-cuts" role="group" aria-label="גזרת הבגד" hidden>
+    <button type="button" data-cut="bow" aria-pressed="true">פפיון</button>
+    <button type="button" data-cut="peach" aria-pressed="false">שמלה</button>
+    <button type="button" data-cut="sakura" aria-pressed="false">חצאית</button>
+  </div>
   <p id="tailor-instruction" role="status" aria-live="polite">טוענים את חנות התפירה…</p>
   <main id="tailor-shop" aria-label="חנות התפירה">
     <div id="tailor-room">
@@ -39,9 +44,9 @@
     </div>
   </main>
   <footer class="shop-footer">
-    <button id="restart-tailor" type="button" hidden>לתפור סרט נוסף</button>
+    <button id="restart-tailor" type="button" hidden>לעצב פריט נוסף</button>
   </footer>
   <script src="vendor/gsap.min.js"></script>
-  <script type="module" src="game/tailor/tailor.js?v=tailor-orders"></script>
+  <script type="module" src="game/tailor/tailor.js?v=tailor-design"></script>
 </body>
 </html>

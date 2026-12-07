@@ -35,6 +35,18 @@ with sync_playwright() as p:
     page.locator('#restart-tailor').click()
     assert page.locator('#fitted-bow').is_hidden()
     assert page.locator('#sewing-machine').is_disabled()
+    page.locator('[data-cut="peach"]').click()
+    page.locator('[data-fabric="mint"]').click()
+    assert page.locator('#machine-fabric').evaluate("(el) => +getComputedStyle(el).zIndex > +getComputedStyle(document.querySelector('#machine-body')).zIndex")
+    for turn in range(1,4):
+        page.locator('#sewing-machine').click()
+        if turn<3:
+            page.wait_for_function("n=>document.getElementById('tailor-instruction').textContent.includes(n+' מתוך 3')",arg=turn)
+    page.locator('#try-bow').click()
+    page.wait_for_selector('[data-outfit="peach"] [data-worn-part="dress_body"] + span')
+    assert 'part-17.png' in page.locator('[data-worn-part="dress_body"] + span').evaluate('(el)=>el.style.backgroundImage')
+    page.locator('[data-cut="sakura"]').click()
+    assert page.locator('#sewing-machine').is_disabled()
     page.goto(base+'tailor.html?animationEdit=1',wait_until='networkidle')
     page.wait_for_selector('body[data-ready=true]')
     page.locator('.scene-motion-panel').wait_for()

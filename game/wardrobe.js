@@ -32,7 +32,7 @@ export async function createWardrobe(popa) {
     }
     raf=requestAnimationFrame(follow);
   }
-  async function wear(id){
+  async function wear(id,{fabric}={}){
     const token=++request;
     if(id==='default'){clear();setOutfitBody(character,false);selected=id;character.dataset.outfit=id;return;}
     const item=looks.get(id);if(!item)throw Error('Unknown fitted outfit');
@@ -40,7 +40,18 @@ export async function createWardrobe(popa) {
       const original=item.look.parts.find(part=>part.id===p.id),image=new Image();image.src=new URL('../'+original.asset+'?artwork=5',import.meta.url).href;image.alt='';image.draggable=false;image.dataset.wornPart=p.id;image.className='worn-clothing';
       await image.decode();const [nw,nh]=original.naturalSize,[aw,ah]=original.artworkSize??original.naturalSize,[dx,dy]=original.artworkOffset??[0,0],sx=p.width/nw,sy=p.height/nh;
       Object.assign(image.style,{position:'absolute',maxWidth:'none',objectFit:'fill',left:`${p.x-p.width/2+dx*sx}px`,top:`${p.y-p.height/2+dy*sy}px`,width:`${aw*sx}px`,height:`${ah*sy}px`,transformOrigin:`${(nw/2-dx)*sx}px ${(nh/2-dy)*sy}px`,transform:`rotate(${p.rotation}deg)`});
-      const outer=document.createElement('div');outer.className='cat-group worn-layer';outer.style.zIndex=String(Math.round(p.layer*1000));const body=document.createElement('div'),head=document.createElement('div'),limb=document.createElement('div');for(const node of [body,head,limb])node.className='cat-group';limb.append(image);head.append(limb);body.append(head);outer.append(body);
+      let textile;
+      if(fabric && /^(dress|skirt)_body$/.test(p.id)){
+        textile=document.createElement('span');
+        textile.style.cssText=image.style.cssText;
+        Object.assign(textile.style,{
+          backgroundImage:`url("${fabric}")`,backgroundSize:'36px auto',
+          maskImage:`url("${image.src}")`,maskSize:'100% 100%',
+          mixBlendMode:'multiply',opacity:'.7',pointerEvents:'none'
+        });
+        textile.setAttribute('aria-hidden','true');
+      }
+      const outer=document.createElement('div');outer.className='cat-group worn-layer';outer.style.zIndex=String(Math.round(p.layer*1000));const body=document.createElement('div'),head=document.createElement('div'),limb=document.createElement('div');for(const node of [body,head,limb])node.className='cat-group';limb.append(image);if(textile)limb.append(textile);head.append(limb);body.append(head);outer.append(body);
       return {outer,body,head,limb,data:p};
     }));
     if(token!==request)return;
