@@ -45,19 +45,22 @@ function render(){
   button.setAttribute('aria-pressed',String(button.dataset.fabric===tone));
   button.disabled=busy||complete;
  }
+ let fabric='';
  if(tone){
-  const fabric=swatches.find(button=>button.dataset.fabric===tone).firstElementChild.src;
+  fabric=swatches.find(button=>button.dataset.fabric===tone).firstElementChild.src;
   $('machine-fabric').src=fabric;
   tryBow.style.setProperty('--garment-fabric',`url("${fabric}")`);
   tryBow.style.setProperty('--garment-shape',`url("${product.src}")`);
  }
  tryBow.style.setProperty('--garment-print',printLayer(print));
- const pieces=$('tailor-pieces');
+ const pieces=$('tailor-pieces'),cuttingMat=$('tailor-cutting-mat');
  pieces.hidden=Boolean(editor?.active)||!tone||complete;
+ cuttingMat.hidden=pieces.hidden;
  pieces.replaceChildren(...garment.pieces.map((label,index)=>{
-  const button=document.createElement('button');button.type='button';button.dataset.piece=String(index);button.disabled=busy||index<stitches;
+  const button=document.createElement('button');button.type='button';button.className='tailor-piece';button.dataset.piece=String(index);button.disabled=busy||index<stitches;
+  button.style.setProperty('--piece-fabric',`url("${fabric}")`);button.setAttribute('aria-label',index<stitches?`${label} נתפר`: `גררי את ${label} אל מכונת התפירה`);
   button.setAttribute('aria-pressed',String(index===activePiece));button.textContent=index<stitches?'✓ '+label:label;
-  button.onclick=()=>selectPiece(index);return button;
+  button.onclick=()=>selectPiece(index);button.addEventListener('pointerdown',event=>startDrag(event,button,'piece'));return button;
  }));
  const prints=$('tailor-prints');prints.hidden=Boolean(editor?.active)||!complete||fitted;
  for(const button of prints.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.print===print));
@@ -248,6 +251,11 @@ for(const button of $('tailor-prints').querySelectorAll('button'))button.addEven
  if(editor?.active||busy||state.fitted)return;state={...state,print:button.dataset.print};render();
 });
 for(const button of swatches)button.disabled=true;
+function startDrag(event,button,kind){
+ if(drag||!event.isPrimary||event.button!==0||button.disabled||editor?.active)return;
+ suppressClick=false;
+ drag={button,target:kind==='product'?fitting:machine,kind,id:event.pointerId,x:event.clientX,y:event.clientY,active:false};
+}
 for(const button of [...swatches,tryBow]){
  button.addEventListener('click',event=>{
   if(!suppressClick||event.detail===0){
@@ -257,9 +265,7 @@ for(const button of [...swatches,tryBow]){
   suppressClick=false;
  });
  button.addEventListener('pointerdown',event=>{
-  if(drag||!event.isPrimary||event.button!==0||button.disabled||editor?.active)return;
-  suppressClick=false;
-  drag={button,target:button===tryBow?fitting:machine,id:event.pointerId,x:event.clientX,y:event.clientY,active:false};
+  startDrag(event,button,button===tryBow?'product':'fabric');
  });
 }
 shop.addEventListener('pointermove',event=>{
@@ -281,7 +287,7 @@ function overTarget(node,event){
 }
 function endDrag(event,accept=false){
  if(!drag||drag.id!==event.pointerId)return;
- const {button,target,active}=drag;
+ const {button,target,active,kind}=drag;
  const source=button.getBoundingClientRect();
  const dropped=accept&&active&&overTarget(target,event);
  drag=null;
@@ -290,7 +296,8 @@ function endDrag(event,accept=false){
  delete button.dataset.held;
  target.classList.remove('drop-target');
  if(!dropped)return;
- if(button===tryBow)fitBow(source);
+ if(kind==='product'||button===tryBow)fitBow(source);
+ else if(kind==='piece'){selectPiece(Number(button.dataset.piece));machine.focus({preventScroll:true});}
  else{selectFabric(button,source);machine.focus({preventScroll:true});}
 }
 shop.addEventListener('pointerup',event=>endDrag(event,true));
