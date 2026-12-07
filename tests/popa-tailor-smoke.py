@@ -21,10 +21,11 @@ with sync_playwright() as p:
     assert 'ורוד משובץ' in page.locator('#tailor-order').inner_text()
     page.locator('[data-fabric="coral"]').click()
     assert page.locator('#machine-fabric').is_visible()
-    for turn in range(1,4):
+    for turn in range(1,3):
+        page.locator(f'#tailor-pieces [data-piece="{turn-1}"]').click()
         page.locator('#sewing-machine').click()
-        if turn<3:
-            page.wait_for_function("n=>document.getElementById('tailor-instruction').textContent.includes(n+' מתוך 3')",arg=turn)
+        if turn<2:
+            page.wait_for_function("n=>document.getElementById('tailor-instruction').textContent.includes(n+' מתוך 2')",arg=turn)
             assert page.locator('#machine-seam').is_visible()
     page.locator('#try-bow').click()
     assert page.locator('#fitted-bow').is_visible()
@@ -38,10 +39,11 @@ with sync_playwright() as p:
     page.locator('[data-cut="peach"]').click()
     page.locator('[data-fabric="mint"]').click()
     assert page.locator('#machine-fabric').evaluate("(el) => +getComputedStyle(el).zIndex > +getComputedStyle(document.querySelector('#machine-body')).zIndex")
-    for turn in range(1,4):
+    for turn in range(1,3):
+        page.locator(f'#tailor-pieces [data-piece="{turn-1}"]').click()
         page.locator('#sewing-machine').click()
-        if turn<3:
-            page.wait_for_function("n=>document.getElementById('tailor-instruction').textContent.includes(n+' מתוך 3')",arg=turn)
+        if turn<2:
+            page.wait_for_function("n=>document.getElementById('tailor-instruction').textContent.includes(n+' מתוך 2')",arg=turn)
     page.locator('#try-bow').click()
     page.wait_for_selector('[data-outfit="peach"] [data-worn-part="dress_body"] + span')
     assert 'part-17.png' in page.locator('[data-worn-part="dress_body"] + span').evaluate('(el)=>el.style.backgroundImage')
@@ -79,7 +81,8 @@ with sync_playwright() as p:
         cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
     drag_touch(fabric,machine)
     assert phone.locator('[data-fabric="mint"]').get_attribute('aria-pressed')=='true'
-    for _ in range(3):
+    for piece in range(2):
+        phone.locator(f'#tailor-pieces [data-piece="{piece}"]').tap()
         phone.locator('#sewing-machine').tap()
     phone.locator('#try-bow').wait_for()
     bow=phone.locator('#try-bow').bounding_box()

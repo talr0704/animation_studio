@@ -32,7 +32,7 @@ export async function createWardrobe(popa) {
     }
     raf=requestAnimationFrame(follow);
   }
-  async function wear(id,{fabric}={}){
+  async function wear(id,{fabric,print='none'}={}){
     const token=++request;
     if(id==='default'){clear();setOutfitBody(character,false);selected=id;character.dataset.outfit=id;return;}
     const item=looks.get(id);if(!item)throw Error('Unknown fitted outfit');
@@ -45,7 +45,7 @@ export async function createWardrobe(popa) {
         textile=document.createElement('span');
         textile.style.cssText=image.style.cssText;
         Object.assign(textile.style,{
-          backgroundImage:`url("${fabric}")`,backgroundSize:'36px auto',
+          backgroundImage:`${print},url("${fabric}")`,backgroundSize:'36px auto,36px auto',
           maskImage:`url("${image.src}")`,maskSize:'100% 100%',
           mixBlendMode:'multiply',opacity:'.7',pointerEvents:'none'
         });
