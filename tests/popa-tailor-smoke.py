@@ -18,6 +18,7 @@ with sync_playwright() as p:
     assert page.locator('#tailor-shop').bounding_box()=={'x':0,'y':0,'width':1440,'height':900}
     assert page.locator('#sewing-machine').is_disabled()
     page.screenshot(path='/tmp/popa-tailor-desktop.jpg')
+    assert 'ורוד משובץ' in page.locator('#tailor-order').inner_text()
     page.locator('[data-fabric="coral"]').click()
     assert page.locator('#machine-fabric').is_visible()
     for turn in range(1,4):
@@ -28,6 +29,8 @@ with sync_playwright() as p:
     page.locator('#try-bow').click()
     assert page.locator('#fitted-bow').is_visible()
     assert page.locator('#fitted-bow').get_attribute('data-fabric-tone')=='coral'
+    assert 'נמסרו 1' in page.locator('#tailor-order').inner_text()
+    assert 'ירוק מנוקד' in page.locator('#tailor-order').inner_text()
     page.screenshot(path='/tmp/popa-tailor-bow.jpg')
     page.locator('#restart-tailor').click()
     assert page.locator('#fitted-bow').is_hidden()
@@ -70,6 +73,8 @@ with sync_playwright() as p:
     drag_touch(bow,phone.locator('#fitting-popa').bounding_box())
     assert phone.locator('#fitted-bow').is_visible()
     assert phone.locator('#fitted-bow').get_attribute('data-fabric-tone')=='mint'
+    assert 'ורוד משובץ' in phone.locator('#tailor-order').inner_text()
+    assert 'נמסרו' not in phone.locator('#tailor-order').inner_text()
     assert phone.evaluate('document.documentElement.scrollWidth')==390
     phone.get_by_role('link',name='לרחוב').click()
     phone.wait_for_url('**/world.html?scene=shops')

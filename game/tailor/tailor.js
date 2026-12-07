@@ -5,6 +5,12 @@ import {readProfile} from '../progress/store.js?v=3';
 const $=id=>document.getElementById(id),shop=$('tailor-shop'),machine=$('sewing-machine');
 const swatches=[...shop.querySelectorAll('[data-fabric]')],tryBow=$('try-bow'),fitting=$('fitting-popa');
 const editor=window.popaSceneAnimations;
+const requests=[
+ {tone:'coral',label:'סרט ורוד משובץ'},
+ {tone:'mint',label:'סרט ירוק מנוקד'},
+ {tone:'lilac',label:'סרט בצבע לילך'}
+];
+let deliveries=0;
 const initial=()=>({tone:null,stitches:0,fitted:false});
 let state=initial(),preview=null,popa,wardrobe,fittedBow,flowerLayer,flowerImage,baseDepth,observer;
 let busy=false,operation=0,drag=null,suppressClick=false;
@@ -13,6 +19,11 @@ const motions=new Map();
 function render(){
  const {tone,stitches,fitted}=preview??state;
  const complete=stitches===3;
+ const request=requests[deliveries%requests.length];
+ $('tailor-order').hidden=Boolean(preview)||Boolean(editor?.active);
+ $('tailor-order').textContent=deliveries
+  ? `נמסרו ${deliveries} · פופה מבקשת ${request.label}`
+  : `פופה מבקשת ${request.label}`;
  for(const button of swatches){
   button.setAttribute('aria-pressed',String(button.dataset.fabric===tone));
   button.disabled=busy||complete;
@@ -30,7 +41,7 @@ function render(){
  flowerImage.hidden=fitted;
  flowerLayer.style.zIndex=fitted?'100000':baseDepth;
  $('restart-tailor').hidden=!complete;
- $('tailor-instruction').textContent=fitted?'פופה מודדת את הסרט שתפרת':complete?'הסרט מוכן! גררי אותו אל פופה או לחצי עליו':tone?
+ $('tailor-instruction').textContent=fitted?(preview?'פופה מודדת את הסרט שתפרת':state.feedback):complete?'הסרט מוכן! גררי אותו אל פופה או לחצי עליו':tone?
   `לחצי על מכונת התפירה · ${stitches} מתוך 3`:'בחרי בד או גררי אותו אל מכונת התפירה';
 }
 
@@ -55,7 +66,7 @@ function transfer(source,previewing=false){
  const dy=source.top+source.height/2-fabric.top-fabric.height/2;
  return animate('machine-fabric',[
   {transform:`translate(${dx}px,${dy}px) rotate(-8deg)`},
-  {transform:'translate(0, 0) rotate(0deg)'}
+  {transform:'translate(0, 0) rotate(0deg) scaleY(.46)'}
  ],390,previewing);
 }
 function selectFabric(button,source=button.getBoundingClientRect()){
@@ -84,8 +95,16 @@ function stitch(previewing=false){
   seamMotion
  ];
 }
-function reveal(id,previewing=false){
- return animate(id,[{scale:'.75',opacity:.2},{scale:'1.08',opacity:1},{scale:'1',opacity:1}],400,previewing);
+function reveal(previewing=false){
+ const bed=$('sewing-machine').getBoundingClientRect();
+ const bow=tryBow.getBoundingClientRect();
+ const fromX=bed.left+bed.width*.33-bow.left-bow.width/2;
+ const fromY=bed.top+bed.height*.74-bow.top-bow.height/2;
+ return animate('finished-bow',[
+  {translate:`${fromX}px ${fromY}px`,scale:'.38 .62',opacity:.65},
+  {translate:`${fromX}px ${fromY-bow.height*.3}px`,scale:'.65 1',opacity:1,offset:.3},
+  {translate:'0px 0px',scale:'1',opacity:1}
+ ],480,previewing);
 }
 
 async function sew(){
@@ -99,7 +118,7 @@ async function sew(){
  state.stitches++;
  busy=false;
  render();
- if(state.stitches===3){reveal('finished-bow');$('try-bow').focus({preventScroll:true});}
+ if(state.stitches===3){reveal();$('try-bow').focus({preventScroll:true});}
 }
 
 let lastTouch=-Infinity;
@@ -115,6 +134,12 @@ machine.addEventListener('click',event=>{
 function fitBow(source=tryBow.getBoundingClientRect()){
  if(editor?.active||state.stitches!==3||state.fitted)return;
  state.fitted=true;
+ if(state.tone===requests[deliveries%requests.length].tone){
+  deliveries++;
+  state.feedback='זה הסרט שפופה ביקשה! ההזמנה הבאה מחכה לך';
+ }else{
+  state.feedback='הסרט מתאים לפופה! אפשר לתפור גם את הדגם שהיא ביקשה';
+ }
  render();
  animateFitting(source);
  popa.play('happy');
@@ -128,6 +153,7 @@ function animateFitting(source,previewing=false){
  const size=source.width/destination.width;
  const motion=animate('fitted-bow',[
   {transform:`translate(${dx}px,${dy}px) scale(${size})`},
+  {transform:`translate(${dx*.25}px, ${Math.min(0,dy*.25)-destination.height/scale*.85}px) scale(${1+(size-1)*.25})`,offset:.72},
   {transform:'translate(0px, 0px) scale(1)'}
  ],390,previewing);
  if(!motion)return;
@@ -227,7 +253,7 @@ try{
  };
  editor?.registerAction('tailor:fabric','העברת בד למכונה',review({},()=>transfer(swatches[2].getBoundingClientRect(),true)));
  editor?.registerAction('tailor:sew','תפירה במכונה',review({stitches:1},()=>stitch(true)));
- editor?.registerAction('tailor:finish','חשיפת הסרט',review({stitches:3},()=>reveal('finished-bow',true)));
+ editor?.registerAction('tailor:finish','חשיפת הסרט',review({stitches:3},()=>reveal(true)));
  editor?.registerAction('tailor:fit','מדידת הסרט על פופה',()=>{
   stop();
   preview={tone:'lilac',stitches:3,fitted:false};

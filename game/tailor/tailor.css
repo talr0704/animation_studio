@@ -12,14 +12,14 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
 .shop-header { top: 0; }
 .shop-footer { bottom: 0; justify-content: center; }
 .shop-header :is(a,button),.shop-footer button { pointer-events: auto; }
-.shop-header a,.shop-footer button,#tailor-instruction,.shop-header h1 {
+.shop-header a,.shop-footer button,#tailor-instruction,#tailor-order,.shop-header h1 {
   background: #fff7e9f2; border: 1px solid #b58b84;
   border-radius: 14px; padding: 7px 12px; margin: 0;
 }
 .shop-header a { text-decoration: none; }
 .shop-header h1 { font-size: clamp(13px,2vw,21px); white-space: nowrap; }
 .shop-header [data-scene-editor-toggle-slot] .scene-motion-toggle { position: static; }
-#tailor-instruction {
+#tailor-instruction,#tailor-order {
   position: absolute; z-index: 9; top: 61px;
   inset-inline: 0; margin-inline: auto; width: max-content;
   max-width: calc(100% - 16px); text-align: center;
@@ -77,7 +77,7 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
 #machine-spool { width: 16%; top: -23%; left: 67%; z-index: 4; }
 #machine-wheel { width: 20%; left: 78%; top: 27%; z-index: 4; }
 #machine-needle { width: 6.4%; left: 30%; top: 44%; z-index: 1; }
-#machine-fabric { width: 29%; left: 18%; top: 74%; z-index: 4; transform-origin: center; }
+#machine-fabric { width: 27%; left: 19%; top: 62%; z-index: 2; transform: scaleY(.46); transform-origin: center; }
 #try-bow {
   position: absolute; z-index: 5; left: 78%; bottom: calc(var(--table-front) + 1%);
   width: clamp(61px,10cqw,160px); transform: translateX(-50%);
@@ -88,7 +88,7 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
 [data-fabric-tone=coral] { filter: hue-rotate(60deg) saturate(1.25); }
 [data-fabric-tone=mint] { filter: hue-rotate(235deg) saturate(.8); }
 #fitted-bow {
-  position: absolute; width: 90px; height: auto; left: 264px; top: 64px;
+  position: absolute; width: 82px; height: auto; left: 264px; top: 64px; rotate: -12deg;
   pointer-events: none;
 }
 
@@ -121,9 +121,16 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
 
 #machine-seam {
   position: absolute; z-index: 5; pointer-events: none;
-  left: 22%; top: 84%; width: 21%;
+  left: 22%; top: 77%; width: 21%;
   scale: var(--stitched, 0) 1;
   transform-origin: left center;
   border-top: 2px dashed #fff3d0;
   filter: drop-shadow(0 1px #73436575);
+}
+
+#tailor-order { top: 61px; bottom: auto; }
+#tailor-order:not([hidden]) + #tailor-instruction { top: 104px; }
+@media (max-height: 520px), (max-width: 510px) {
+  #tailor-order { top: 48px; padding-block: 4px; }
+  #tailor-order:not([hidden]) + #tailor-instruction { top: 79px; }
 }

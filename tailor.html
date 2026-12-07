@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>חנות התפירה של פופה</title>
   <link rel="stylesheet" href="popa-browser.css">
-  <link rel="stylesheet" href="game/tailor/tailor.css?v=sewn-bow">
+  <link rel="stylesheet" href="game/tailor/tailor.css?v=tailor-orders">
   <script type="module" src="shared/scene-motion.js?v=tailor1"></script>
 </head>
 <body>
@@ -14,6 +14,7 @@
     <h1>חנות התפירה</h1>
     <div data-scene-editor-toggle-slot></div>
   </header>
+  <p id="tailor-order" hidden></p>
   <p id="tailor-instruction" role="status" aria-live="polite">טוענים את חנות התפירה…</p>
   <main id="tailor-shop" aria-label="חנות התפירה">
     <div id="tailor-room">
@@ -41,6 +42,6 @@
     <button id="restart-tailor" type="button" hidden>לתפור סרט נוסף</button>
   </footer>
   <script src="vendor/gsap.min.js"></script>
-  <script type="module" src="game/tailor/tailor.js?v=sewn-bow"></script>
+  <script type="module" src="game/tailor/tailor.js?v=tailor-orders"></script>
 </body>
 </html>
