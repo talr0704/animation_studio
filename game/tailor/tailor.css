@@ -78,6 +78,9 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
 #machine-wheel { width: 20%; left: 78%; top: 27%; z-index: 4; }
 #machine-needle { width: 6.4%; left: 30%; top: 44%; z-index: 1; }
 #machine-fabric { width: 22%; left: 21%; top: 54%; z-index: 4; transform: scaleY(.46); transform-origin: center; }
+#machine-spool { transform-origin: 50% 70%; }
+#machine-wheel { transform-origin: 50% 50%; }
+#machine-needle { transform-origin: center top; }
 #try-bow {
   position: absolute; z-index: 5; left: 78%; bottom: calc(var(--table-front) + 1%);
   width: clamp(61px,10cqw,160px); transform: translateX(-50%);
@@ -125,7 +128,7 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
   scale: var(--stitched, 0) 1;
   transform-origin: left center;
   border-top: 2px dashed #fff3d0;
-  filter: drop-shadow(0 1px #73436575);
+  filter: drop-shadow(0 1px #73436575) drop-shadow(0 0 1px #fff4d5);
 }
 
 #tailor-order { top: 61px; bottom: auto; }

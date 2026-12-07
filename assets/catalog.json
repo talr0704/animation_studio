@@ -80,6 +80,20 @@
   ],
   "props": [
     {
+      "id": "tailor.sewing-machine",
+      "label": "מכונת תפירה",
+      "status": "active",
+      "editable": true,
+      "images": [
+        "assets/scenes/tailor/props/12-tailor-studio/images/part-01.png",
+        "assets/scenes/tailor/props/12-tailor-studio/images/part-02.png",
+        "assets/scenes/tailor/props/12-tailor-studio/images/part-03.png",
+        "assets/scenes/tailor/props/12-tailor-studio/images/part-04.png"
+      ],
+      "sceneMotion": "assets/scenes/tailor/animations/in-scene.json",
+      "animationEditor": "tailor.html?animationEdit=1"
+    },
+    {
       "id": "bakery.mint-oven",
       "images": [
         "assets/scenes/bakery/props/mint-oven/images/body.png",

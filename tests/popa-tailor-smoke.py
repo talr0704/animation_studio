@@ -53,7 +53,10 @@ with sync_playwright() as p:
     page.locator('[data-sme-action]').select_option('tailor:sew')
     page.locator('[data-sme-trigger]').click()
     page.wait_for_function("document.querySelector('[data-sme-motion]').value !== ''")
-    assert any('#machine-needle' in value for value in page.locator('[data-sme-motion] option').evaluate_all('(opts)=>opts.map(o=>o.value)'))
+    editor_motions=page.locator('[data-sme-motion] option').evaluate_all('(opts)=>opts.map(o=>o.value)')
+    assert any('#machine-needle' in value for value in editor_motions)
+    assert any('#machine-spool' in value for value in editor_motions)
+    assert any('#machine-body' in value for value in editor_motions)
     with page.expect_download() as download:
         page.locator('[data-sme-export]').click()
     assert download.value.suggested_filename=='in-scene.json'

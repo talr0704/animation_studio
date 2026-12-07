@@ -103,17 +103,32 @@ function stitch(previewing=false){
  const fall=`0px ${needle*.29}px`,feed=`${-fabric*.13}px 0px`;
  const from=(preview??state).stitches/3,to=from+1/3;
  const seam=$('machine-seam');
+ const duration=520;
  const seamMotion=animate('machine-seam',[
-  {scale:`${from} 1`,translate:'0px 0px',offset:0},
-  {scale:`${from} 1`,translate:'0px 0px',offset:.24},
-  {scale:`${(from+to)/2} 1`,translate:feed,offset:.55},
-  {scale:`${to} 1`,translate:'0px 0px',offset:1}
- ],440,previewing);
+  {scale:`${from} 1`,translate:'0px 0px',opacity:.45,offset:0},
+  {scale:`${from} 1`,translate:'0px 0px',opacity:1,offset:.2},
+  {scale:`${(from+to)/2} 1`,translate:feed,opacity:1,offset:.56},
+  {scale:`${to} 1`,translate:'0px 0px',opacity:.72,offset:1}
+ ],duration,previewing);
  if(seamMotion)seam.hidden=false;
  return [
-  animate('machine-needle',[{translate:'0px 0px'},{translate:fall},{translate:'0px 0px'},{translate:fall},{translate:'0px 0px'}],440,previewing),
-  animate('machine-wheel',[{rotate:'0deg'},{rotate:'156deg'}],440,previewing),
-  animate('machine-fabric',[{translate:'0px 0px'},{translate:feed},{translate:'0px 0px'}],440,previewing),
+  animate('machine-needle',[
+   {translate:'0px 0px',offset:0},{translate:fall,offset:.19},{translate:'0px 0px',offset:.36},
+   {translate:fall,offset:.58},{translate:'0px 0px',offset:.76},{translate:`0px ${needle*.12}px`,offset:1}
+  ],duration,previewing),
+  animate('machine-wheel',[{rotate:'0deg',offset:0},{rotate:'216deg',offset:.72},{rotate:'252deg',offset:1}],duration,previewing),
+  animate('machine-spool',[
+   {rotate:'0deg',translate:'0px 0px',offset:0},{rotate:'-130deg',translate:'0px -2px',offset:.3},
+   {rotate:'-290deg',translate:'0px 0px',offset:.7},{rotate:'-340deg',translate:'0px -1px',offset:1}
+  ],duration,previewing),
+  animate('machine-fabric',[
+   {translate:'0px 0px',rotate:'0deg',offset:0},{translate:'0px 0px',rotate:'-.6deg',offset:.2},
+   {translate:feed,rotate:'.4deg',offset:.57},{translate:'0px 0px',rotate:'0deg',offset:1}
+  ],duration,previewing),
+  animate('machine-body',[
+   {translate:'0px 0px',offset:0},{translate:'0px 1px',offset:.2},
+   {translate:'0px -2px',offset:.57},{translate:'0px 0px',offset:1}
+  ],duration,previewing),
   seamMotion
  ];
 }
