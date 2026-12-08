@@ -60,14 +60,15 @@ function render(){
  }
  tryBow.style.setProperty('--garment-print',printLayer(print));
  const cuttingStage=$('tailor-cutting-stage'),cutPiece=$('cut-piece'),fabricHole=$('fabric-hole');
- const prototype=cut==='sakura'&&!preview;
- cuttingStage.hidden=!prototype||separated;
+ const cutFlow=cut==='sakura'&&!preview;
+ const prototype=cutFlow&&!separated;
+ cuttingStage.hidden=!prototype;
  cuttingStage.style.setProperty('--cut-progress',cutProgress);
  $('cut-path').style.setProperty('--cut-progress',cutProgress);
  fabricHole.hidden=!cutDone;
  cutPiece.hidden=!cutDone||separated;
  const pieces=$('tailor-pieces'),cuttingMat=$('tailor-cutting-mat');
- pieces.hidden=prototype||Boolean(editor?.active)||!tone||complete;
+ pieces.hidden=!cutFlow||!separated||Boolean(editor?.active)||!tone||complete;
  cuttingMat.hidden=pieces.hidden;
  pieces.replaceChildren(...garment.pieces.map((label,index)=>{
   const done=cut==='sakura'?placed.includes(index):index<stitches;
@@ -78,7 +79,7 @@ function render(){
   button.onclick=()=>cut==='sakura'?placeSkirtPiece(index):selectPiece(index);button.addEventListener('pointerdown',event=>startDrag(event,button,'piece'));return button;
  }));
  const assembly=$('tailor-assembly'),needsAssembly=cut==='sakura'&&Boolean(tone)&&!complete;
- assembly.hidden=prototype||!needsAssembly;
+ assembly.hidden=!cutFlow||!separated||!needsAssembly;
  assembly.dataset.ready=String(needsAssembly&&placed.length===garment.pieces.length&&!busy);
  assembly.dataset.progress=String(seamProgress);
  assembly.style.setProperty('--seam-progress',seamProgress);
@@ -88,7 +89,7 @@ function render(){
  $('machine-fabric').hidden=!tone||complete;
  $('machine-seam').hidden=!stitches||complete;
  $('machine-seam').style.setProperty('--stitched',stitches/garment.pieces.length);
- machine.hidden=prototype;
+ machine.hidden=cutFlow;
  machine.disabled=!tone||complete||(cut==='sakura'?true:activePiece===null);
  machine.setAttribute('aria-busy',String(busy));
  $('try-bow').hidden=!complete||fitted;
@@ -99,7 +100,7 @@ function render(){
  flowerLayer.style.zIndex=fitted&&!garment?'100000':baseDepth;
  $('restart-tailor').hidden=!complete;
  $('restart-tailor').disabled=busy;
- $('tailor-instruction').textContent=prototype?(separated?'מעולה — חתיכת הבד נפרדה מהבד הגולמי. זהו שלב הגזירה; החיבור והסיכות יגיעו בשלב הבא.':cutDone?'הגזירה הושלמה — גררי את החתיכה הגזורה הצידה.':'החזיקי על הבד ועקבי עם המספריים לאורך הקו המקווקו. אפשר לעצור ולהמשיך בכל רגע.'):fitted?(preview?`פופה מודדת את ה${garment.label} שתפרת`:state.feedback):complete?`גררי את ה${garment.label} המוכנה אל פופה או לחצי עליה`:tone?
+ $('tailor-instruction').textContent=cutFlow?(!separated?(cutDone?'הגזירה הושלמה — גררי את החתיכה הגזורה הצידה.':'החזיקי על הבד ועקבי עם המספריים לאורך הקו המקווקו. אפשר לעצור ולהמשיך בכל רגע.'):(placed.length<garment.pieces.length?'סדרי את שלושת הפאנלים על תבנית החצאית; כל חלק ננעל ומוצמד בסיכה.':'הפאנלים מיושרים ומוצמדים. שלב התפירה הבא יחבר אותם לאורך קווי התפר.')):fitted?(preview?`פופה מודדת את ה${garment.label} שתפרת`:state.feedback):complete?`גררי את ה${garment.label} המוכנה אל פופה או לחצי עליה`:tone?
   (cut==='sakura'?(placed.length<garment.pieces.length?'גררי את שלושת הפאנלים אל תבנית החצאית והצמידי אותם בסיכות':`עקבי עם העכבר או האצבע לאורך הקו המקווקו · תפר ${stitches+1} מתוך ${garment.pieces.length}`):(activePiece===null?`בחרי חלק גזרה לתפירה · ${stitches} מתוך ${garment.pieces.length}`:`תופרים: ${garment.pieces[activePiece]} · ${stitches} מתוך ${garment.pieces.length}`)):'בחרי בד או גררי אותו אל מכונת התפירה';
 }
 function updateCutting(event){
