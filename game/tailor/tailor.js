@@ -9,9 +9,11 @@ const garments={
  bow:{label:'פפיון',asset:null,pieces:['קשר מרכזי','כנפיים']},
  peach:{label:'שמלה',asset:'assets/characters/popa/outfits/peach/parts/dress_body.png',pieces:['מחוך','חצאית']},
  lotus:{label:'חולצה',asset:'assets/characters/popa/outfits/lotus/parts/shirt_body.png',pieces:['חזית החולצה','שרוול']},
- sakura:{label:'חצאית',asset:'assets/characters/popa/outfits/sakura/parts/skirt_body.png',pieces:['חגורה','חצאית']}
+ sakura:{label:'חצאית',asset:'assets/characters/popa/outfits/sakura/parts/skirt_body.png',pieces:['פאנל שמאל','פאנל מרכז','פאנל ימין']}
 };
 const bowAsset=$('finished-bow').getAttribute('src');
+const skirtPartArt=['assets/sewing/garments/polka-skirt/panel-left.png','assets/sewing/garments/polka-skirt/panel-center.png','assets/sewing/garments/polka-skirt/panel-right.png'];
+const skirtArtUrl=index=>new URL(skirtPartArt[index],window.location.href).href;
 const editor=window.popaSceneAnimations;
 const requests=[
  {tone:'coral',label:'סרט ורוד משובץ'},
@@ -19,16 +21,18 @@ const requests=[
  {tone:'lilac',label:'סרט בצבע לילך'}
 ];
 let deliveries=0,cut="sakura";
-const initial=()=>({tone:null,stitches:0,activePiece:null,print:'dots',fitted:false});
+const initial=()=>({tone:'lilac',stitches:0,activePiece:null,placed:[],seamProgress:0,print:'dots',fitted:false});
 let state=initial(),preview=null,popa,wardrobe,fittedBow,flowerLayer,flowerImage,baseDepth,observer;
-let busy=false,operation=0,drag=null,suppressClick=false;
+let busy=false,operation=0,drag=null,seamTrace=null,suppressClick=false;
 const motions=new Map();
 
 function render(){
- const {tone,stitches,activePiece,print,fitted}=preview??state;
+ const {tone,stitches,activePiece,placed=[],seamProgress=0,print,fitted}=preview??state;
  const garment=garments[cut],complete=stitches===garment.pieces.length;
  const product=$('finished-bow');
- cuts.hidden=Boolean(editor?.active)||Boolean(preview);
+ // The first playable recipe begins directly on the work table. The lookbook is
+ // deliberately out of the way here: it is not a row of game-menu buttons.
+ cuts.hidden=true;
  for(const button of cutButtons){
   button.disabled=busy||Boolean(drag);
   button.setAttribute('aria-pressed',String(button.dataset.cut===cut));
@@ -44,6 +48,7 @@ function render(){
  for(const button of swatches){
   button.setAttribute('aria-pressed',String(button.dataset.fabric===tone));
   button.disabled=busy||complete;
+  button.hidden=cut==='sakura';
  }
  let fabric='';
  if(tone){
@@ -57,17 +62,25 @@ function render(){
  pieces.hidden=Boolean(editor?.active)||!tone||complete;
  cuttingMat.hidden=pieces.hidden;
  pieces.replaceChildren(...garment.pieces.map((label,index)=>{
-  const button=document.createElement('button');button.type='button';button.className='tailor-piece';button.dataset.piece=String(index);button.disabled=busy||index<stitches;
-  button.style.setProperty('--piece-fabric',`url("${fabric}")`);button.setAttribute('aria-label',index<stitches?`${label} נתפר`: `גררי את ${label} אל מכונת התפירה`);
-  button.setAttribute('aria-pressed',String(index===activePiece));button.textContent=index<stitches?'✓ '+label:label;
-  button.onclick=()=>selectPiece(index);button.addEventListener('pointerdown',event=>startDrag(event,button,'piece'));return button;
+  const done=cut==='sakura'?placed.includes(index):index<stitches;
+  const button=document.createElement('button');button.type='button';button.className='tailor-piece';button.dataset.piece=String(index);button.disabled=busy||done;
+  button.style.setProperty('--piece-fabric',`url("${fabric}")`);button.setAttribute('aria-label',done?`${label} מונח בתבנית`: `גררי את ${label} אל תבנית החצאית`);
+  if(cut==='sakura'){button.dataset.art='true';button.style.setProperty('--piece-art',`url("${skirtArtUrl(index)}")`);}
+ button.setAttribute('aria-pressed',String(index===activePiece));button.textContent=done?'✓ '+label:label;
+  button.onclick=()=>cut==='sakura'?placeSkirtPiece(index):selectPiece(index);button.addEventListener('pointerdown',event=>startDrag(event,button,'piece'));return button;
  }));
- const prints=$('tailor-prints');prints.hidden=Boolean(editor?.active)||!complete||fitted;
+ const assembly=$('tailor-assembly'),needsAssembly=cut==='sakura'&&Boolean(tone)&&!complete;
+ assembly.hidden=!needsAssembly;
+ assembly.dataset.ready=String(needsAssembly&&placed.length===garment.pieces.length&&!busy);
+ assembly.dataset.progress=String(seamProgress);
+ assembly.style.setProperty('--seam-progress',seamProgress);
+ assembly.replaceChildren(...(needsAssembly?[0,1,2].map(index=>{const part=document.createElement('span');part.className='assembly-piece';part.dataset.piece=String(index);part.dataset.placed=String(placed.includes(index));part.dataset.art='true';part.style.setProperty('--piece-art',`url("${skirtArtUrl(index)}")`);return part;}):[]),...(needsAssembly&&placed.length===garment.pieces.length?[Object.assign(document.createElement('span'),{className:'seam-guide','ariaHidden':'true'})]:[]));
+ const prints=$('tailor-prints');prints.hidden=true;
  for(const button of prints.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.print===print));
  $('machine-fabric').hidden=!tone||complete;
  $('machine-seam').hidden=!stitches||complete;
  $('machine-seam').style.setProperty('--stitched',stitches/garment.pieces.length);
- machine.disabled=!tone||complete||activePiece===null;
+ machine.disabled=!tone||complete||(cut==='sakura'?true:activePiece===null);
  machine.setAttribute('aria-busy',String(busy));
  $('try-bow').hidden=!complete||fitted;
  $('finished-bow').dataset.fabricTone=tone??'lilac';
@@ -77,11 +90,21 @@ function render(){
  flowerLayer.style.zIndex=fitted&&!garment?'100000':baseDepth;
  $('restart-tailor').hidden=!complete;
  $('restart-tailor').disabled=busy;
- $('tailor-instruction').textContent=fitted?(preview?`פופה מודדת את ה${garment.label} שתפרת`:state.feedback):complete?`בחרי הדפס ואז גררי את ה${garment.label} אל פופה או לחצי עליה`:tone?
-  (activePiece===null?`בחרי חלק גזרה לתפירה · ${stitches} מתוך ${garment.pieces.length}`:`תופרים: ${garment.pieces[activePiece]} · ${stitches} מתוך ${garment.pieces.length}`):'בחרי בד או גררי אותו אל מכונת התפירה';
+ $('tailor-instruction').textContent=fitted?(preview?`פופה מודדת את ה${garment.label} שתפרת`:state.feedback):complete?`גררי את ה${garment.label} המוכנה אל פופה או לחצי עליה`:tone?
+  (cut==='sakura'?(placed.length<garment.pieces.length?'גררי את שלושת הפאנלים אל תבנית החצאית והצמידי אותם בסיכות':`עקבי עם העכבר או האצבע לאורך הקו המקווקו · תפר ${stitches+1} מתוך ${garment.pieces.length}`):(activePiece===null?`בחרי חלק גזרה לתפירה · ${stitches} מתוך ${garment.pieces.length}`:`תופרים: ${garment.pieces[activePiece]} · ${stitches} מתוך ${garment.pieces.length}`)):'בחרי בד או גררי אותו אל מכונת התפירה';
 }
 function printLayer(print){return {dots:'radial-gradient(circle at 20% 20%, #fff7e0 0 8%, transparent 9%)',stripes:'repeating-linear-gradient(135deg, #ffffff88 0 10%, transparent 10% 22%)',hearts:'radial-gradient(circle at 30% 35%, #ffebf3 0 7%, transparent 8%)'}[print]??'none';}
 function selectPiece(index){if(editor?.active||busy||index<state.stitches)return;state={...state,activePiece:index};render();machine.focus({preventScroll:true});}
+function placeSkirtPiece(index){
+ if(editor?.active||busy||cut!=='sakura'||state.placed.includes(index))return;
+ const placed=[...state.placed,index].sort();
+ state={...state,placed};
+ render();
+ if(placed.length===garments.sakura.pieces.length){
+  const assembly=$('tailor-assembly');
+  animate('tailor-assembly',[{transform:'scale(.94)',filter:'brightness(1.25)'},{transform:'scale(1)',filter:'brightness(1)'}],340);
+ }
+}
 
 function animate(id,frames,duration,previewing=false){
  if(!previewing&&matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
@@ -160,7 +183,7 @@ function reveal(previewing=false){
 }
 
 async function sew(){
- if(editor?.active||machine.disabled||busy)return;
+ if(editor?.active||busy||(!state.tone)||(cut==='sakura'&&state.placed.length<garments.sakura.pieces.length)||(cut!=='sakura'&&machine.disabled))return;
  busy=true;
  machine.setAttribute('aria-busy','true');
  render();
@@ -169,10 +192,45 @@ async function sew(){
  if(token!==operation)return;
  state.stitches++;
  state.activePiece=null;
+ state.seamProgress=0;
  busy=false;
  render();
  if(state.stitches===garments[cut].pieces.length){reveal();$('try-bow').focus({preventScroll:true});}
 }
+
+function beginSeamTrace(event){
+ const assembly=$('tailor-assembly');
+ if(event.button!==0||editor?.active||busy||cut!=='sakura'||assembly.dataset.ready!=='true')return;
+ const bounds=assembly.getBoundingClientRect();
+ const start=bounds.left+bounds.width*.2,end=bounds.left+bounds.width*.8;
+ if(event.clientX<start-bounds.width*.1||event.clientX>end+bounds.width*.1)return;
+ seamTrace={id:event.pointerId,start,end,last:Math.max(0,Math.min(1,(event.clientX-start)/(end-start)))};
+ assembly.setPointerCapture(event.pointerId);
+ event.preventDefault();
+ updateSeamTrace(event);
+}
+function updateSeamTrace(event){
+ if(!seamTrace||event.pointerId!==seamTrace.id)return;
+ const next=Math.max(0,Math.min(1,(event.clientX-seamTrace.start)/(seamTrace.end-seamTrace.start)));
+ if(next<seamTrace.last-.12)return;
+ seamTrace.last=Math.max(seamTrace.last,next);
+ state={...state,seamProgress:Math.max(state.seamProgress,seamTrace.last)};
+ $('tailor-assembly').style.setProperty('--seam-progress',state.seamProgress);
+ if(state.seamProgress>=.96){
+  seamTrace=null;
+  sew();
+ }
+}
+function endSeamTrace(event){
+ if(!seamTrace||event.pointerId!==seamTrace.id)return;
+ const assembly=$('tailor-assembly');
+ if(assembly.hasPointerCapture(event.pointerId))assembly.releasePointerCapture(event.pointerId);
+ seamTrace=null;
+}
+$('tailor-assembly').addEventListener('pointerdown',beginSeamTrace);
+$('tailor-assembly').addEventListener('pointermove',updateSeamTrace);
+$('tailor-assembly').addEventListener('pointerup',endSeamTrace);
+$('tailor-assembly').addEventListener('pointercancel',endSeamTrace);
 
 let lastTouch=-Infinity;
 machine.addEventListener('pointerup',event=>{
@@ -254,8 +312,7 @@ for(const button of swatches)button.disabled=true;
 function startDrag(event,button,kind){
  if(drag||!event.isPrimary||event.button!==0||button.disabled||editor?.active)return;
  suppressClick=false;
- document.body.dataset.sewingGrab='true';
- drag={button,target:kind==='product'?fitting:machine,kind,id:event.pointerId,x:event.clientX,y:event.clientY,active:false};
+ drag={button,target:kind==='product'?fitting:kind==='piece'&&cut==='sakura'?$('tailor-assembly'):machine,kind,id:event.pointerId,x:event.clientX,y:event.clientY,active:false};
 }
 for(const button of [...swatches,tryBow]){
  button.addEventListener('click',event=>{
@@ -292,14 +349,13 @@ function endDrag(event,accept=false){
  const source=button.getBoundingClientRect();
  const dropped=accept&&active&&overTarget(target,event);
  drag=null;
- delete document.body.dataset.sewingGrab;
  if(button.hasPointerCapture(event.pointerId))button.releasePointerCapture(event.pointerId);
  button.style.translate='';
  delete button.dataset.held;
  target.classList.remove('drop-target');
  if(!dropped)return;
  if(kind==='product'||button===tryBow)fitBow(source);
- else if(kind==='piece'){selectPiece(Number(button.dataset.piece));machine.focus({preventScroll:true});}
+ else if(kind==='piece'){cut==='sakura'?placeSkirtPiece(Number(button.dataset.piece)):selectPiece(Number(button.dataset.piece));machine.focus({preventScroll:true});}
  else{selectFabric(button,source);machine.focus({preventScroll:true});}
 }
 shop.addEventListener('pointerup',event=>endDrag(event,true));
@@ -339,8 +395,9 @@ try{
   action();
  };
  editor?.registerAction('tailor:fabric','העברת בד למכונה',review({},()=>transfer(swatches[2].getBoundingClientRect(),true)));
- editor?.registerAction('tailor:sew','תפירת חלק גזרה במכונה',review({stitches:1,activePiece:1},()=>stitch(true)));
- editor?.registerAction('tailor:finish','חשיפת הבגד המוגמר',review({stitches:2},()=>reveal(true)));
+ editor?.registerAction('tailor:assemble','הצמדת חלקי החצאית לתבנית',review({placed:[0,1,2]},()=>animate('tailor-assembly',[{transform:'scale(.94)',filter:'brightness(1.25)'},{transform:'scale(1)',filter:'brightness(1)'}],340,true)));
+ editor?.registerAction('tailor:sew','תפירת חלק גזרה במכונה',review({placed:[0,1,2],stitches:1,activePiece:1},()=>stitch(true)));
+ editor?.registerAction('tailor:finish','חשיפת הבגד המוגמר',review({placed:[0,1,2],stitches:2},()=>reveal(true)));
  editor?.registerAction('tailor:fit','מדידת הסרט על פופה',()=>{
   stop();
   preview={tone:'lilac',stitches:2,activePiece:null,print:'dots',fitted:false};
