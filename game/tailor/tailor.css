@@ -27,7 +27,7 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
 }
 #tailor-shop {
   isolation: isolate; position: relative; width: 100%; height: 100svh; overflow: clip; direction: ltr;
-  --room: url('../../assets/scenes/tailor/background/sewing-shop.png');
+  --room: url('../../assets/scenes/tailor/background/cutting-workbench.png');
   display: grid; place-items: center;
   background: #edc5bd;
 }
@@ -37,20 +37,13 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
   width: 100%;
   height: 100%;
   container-type: inline-size;
-  --room-width: max(100%, calc(74svh * 1672 / 941));
-  --table-edge: 21.2%;
-  --table-front: 3.9%;
-  background: var(--room) center bottom / var(--room-width) 100% no-repeat;
+  --room-width: max(100%, calc(100svh * 16 / 9));
+  --table-edge: 0%;
+  --table-front: 0%;
+  background: var(--room) center / cover no-repeat;
 }
-#tailor-room::after {
-  position: absolute; inset: 0; content: ''; pointer-events: none; z-index: 2;
-  background: inherit;
-  clip-path: inset(calc(100% - var(--table-edge)) 0 0);
-}
-#fitting-popa {
-  position: absolute; z-index: 1; left: 80%;
-  bottom: calc(var(--table-edge) - 28px); transform: translateX(-50%);
-}
+#tailor-room::after { display:none; }
+#fitting-popa { display:none; }
 #fitting-popa .cat-floor-shadow { visibility: hidden; }
 #tailor-shop button,#tailor-notions {
   border: 0; padding: 0; background: none;
@@ -162,14 +155,14 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
   mix-blend-mode: multiply; opacity: .7;
 }
 #tailor-cutting-mat { position:absolute; z-index:3; left:17%; bottom:calc(var(--table-front) + 2%); width:27%; height:18%; border:2px dashed #b7839d; border-radius:13px; background:linear-gradient(90deg,#ffffff25 1px,transparent 1px),linear-gradient(#ffffff25 1px,transparent 1px),#d8a7ba99; background-size:12px 12px; box-shadow:inset 0 0 0 4px #fff2dc77; pointer-events:none; }
-#tailor-cutting-stage { position:absolute; z-index:10; left:18%; bottom:calc(var(--table-front) + 1.5%); width:32%; height:25%; touch-action:none; }
+#tailor-cutting-stage { position:absolute; z-index:10; left:30%; bottom:15%; width:40%; height:56%; touch-action:none; }
 #raw-fabric { position:absolute; inset:0; border-radius:14px; background:url('../../assets/sewing/garments/polka-skirt/raw-lilac-fabric.png') center/100% 100% no-repeat; filter:drop-shadow(0 5px 3px #69435855); }
 #cut-path { position:absolute; inset:20% 23%; border:3px dashed #f3bed5; border-radius:11px; box-shadow:0 0 0 1px #7c4266,0 0 8px #fff5c9; }
 #cut-path::after { content:''; position:absolute; left:-3px; top:-3px; width:calc(var(--cut-progress,0) * 100%); height:3px; background:#f06c9d; box-shadow:0 0 5px #fff4bd; }
 #fabric-hole { position:absolute; inset:20% 23%; border-radius:11px; background:#dca6bc; box-shadow:inset 0 0 0 3px #754260; }
 #cut-piece { position:absolute; z-index:3; inset:21% 24%; border:0; border-radius:11px; background:url('../../assets/sewing/garments/polka-skirt/raw-lilac-fabric.png') center/190% 180% no-repeat; box-shadow:0 3px 4px #75426066; touch-action:none; }
 #cut-piece[data-held] { cursor:grabbing; z-index:12; }
-#cutting-scissors { position:absolute; z-index:4; width:32%; height:auto; pointer-events:none; transform:translate(-50%,-50%) rotate(-20deg); filter:drop-shadow(0 3px 2px #70405e77); }
+#cutting-scissors { position:absolute; z-index:4; left:8%; top:102%; width:25%; height:auto; pointer-events:none; transform:translate(-50%,-50%) rotate(-20deg); filter:drop-shadow(0 3px 2px #70405e77); }
 #tailor-pieces { position:absolute; z-index:8; left:17%; bottom:calc(var(--table-front) + 2%); width:27%; height:18%; direction:rtl; }
 #tailor-pieces .tailor-piece { position:absolute; width:31%; height:90%; padding:0!important; border:2px dashed #84516e!important; background:var(--piece-fabric) center/34px auto!important; color:transparent!important; font-size:0!important; filter:drop-shadow(0 3px 2px #69435855); touch-action:none; }
 #tailor-pieces .tailor-piece:nth-child(1) { right:1%; top:4%; clip-path:polygon(22% 0,77% 0,100% 20%,88% 100%,12% 100%,0 20%); }
