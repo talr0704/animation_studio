@@ -1,7 +1,10 @@
 {
   "version": 1,
   "sourceSheets": {
-    "purple-polka-skirt": "assets/sewing/source-sheets/purple-polka-skirt-steps.png"
+    "purple-polka-skirt": "assets/sewing/source-sheets/purple-polka-skirt-steps.png",
+    "pastel-sewing-kit": "assets/sewing/source-sheets/pastel-sewing-kit.png",
+    "kawaii-sewing-tools": "assets/sewing/source-sheets/kawaii-sewing-tools.png",
+    "cute-sewing-stickers": "assets/sewing/source-sheets/cute-sewing-stickers.png"
   },
   "garments": [
     {
@@ -14,7 +17,8 @@
         {"id":"panel-center","label":"פאנל מרכז","crop":[268,40,223,287],"pivot":[0.5,0.08],"attachments":{"left":[0.07,0.45],"right":[0.93,0.45],"waist":[0.5,0.08]},"seams":[[[0.08,0.16],[0.07,0.84]],[[0.92,0.16],[0.93,0.84]]]},
         {"id":"panel-right","label":"פאנל ימין","crop":[497,18,238,314],"pivot":[0.48,0.08],"attachments":{"side":[0.07,0.45],"waist":[0.5,0.08]},"seams":[[[0.1,0.13],[0.06,0.45],[0.1,0.86]]]},
         {"id":"needle","label":"מחט וחוט","crop":[754,12,204,302],"pivot":[0.5,0.08],"attachments":{},"seams":[]},
-        {"id":"finished-skirt","label":"חצאית מוגמרת","crop":[1690,356,469,312],"pivot":[0.5,0.04],"attachments":{},"seams":[]}
+        {"id":"finished-skirt","label":"חצאית מוגמרת","crop":[1690,356,469,312],"pivot":[0.5,0.04],"attachments":{},"seams":[]},
+        {"id":"raw-lilac-fabric","label":"בד לילך גולמי","path":"assets/sewing/garments/polka-skirt/raw-lilac-fabric.png","crop":[8,635,145,118],"pivot":[0.5,0.5],"attachments":{"cutPath":[[0.23,0.2],[0.77,0.2],[0.77,0.8],[0.23,0.8],[0.23,0.2]]},"seams":[],"states":["RAW_FABRIC","CUTTING","CUT","SEPARATED"]}
       ],
       "referenceOnly": ["מצבי ההצמדה, התפר והכיווץ נמצאים בגיליון המקור כרפרנס, אך נוגעים בחצים מודפסים ולכן יורכבו דינמית במשחק ולא ייחתכו כנכסי משחק."]
     }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>חנות התפירה של פופה</title>
   <link rel="stylesheet" href="popa-browser.css">
-  <link rel="stylesheet" href="game/tailor/tailor.css?v=tailor-sewing-loop-2">
+  <link rel="stylesheet" href="game/tailor/tailor.css?v=tailor-cutting-prototype">
   <script type="module" src="shared/scene-motion.js?v=tailor1"></script>
 </head>
 <body>
@@ -32,6 +32,14 @@
       <button type="button" data-fabric="lilac" aria-label="בד לילך"><img src="assets/scenes/tailor/props/12-tailor-studio/images/part-18.png" alt=""></button>
     </div>
     <div id="tailor-cutting-mat" aria-hidden="true" hidden></div>
+    <section id="tailor-cutting-stage" aria-label="גזירת בד" hidden>
+      <div id="raw-fabric" aria-label="בד לילך גולמי">
+        <span id="cut-path" aria-hidden="true"></span>
+        <span id="fabric-hole" aria-hidden="true" hidden></span>
+        <button id="cut-piece" type="button" aria-label="חתיכת בד גזורה" hidden></button>
+      </div>
+      <img id="cutting-scissors" src="assets/scenes/tailor/props/12-tailor-studio/images/part-15.png" alt="מספריים">
+    </section>
     <div id="tailor-pieces" role="group" aria-label="חלקי הגזרה" hidden></div>
     <div id="tailor-assembly" aria-label="תבנית להרכבת החצאית" hidden></div>
     <div id="tailor-prints" role="group" aria-label="הדפס לבגד" hidden>
@@ -58,6 +66,6 @@
     <button id="restart-tailor" type="button" hidden>לעצב פריט נוסף</button>
   </footer>
   <script src="vendor/gsap.min.js"></script>
-  <script type="module" src="game/tailor/tailor.js?v=tailor-sewing-loop-3"></script>
+  <script type="module" src="game/tailor/tailor.js?v=tailor-cutting-prototype"></script>
 </body>
 </html>
