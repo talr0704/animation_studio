@@ -11,15 +11,16 @@
 <body>
   <header class="shop-header">
     <a href="world.html?scene=shops">לרחוב</a>
+    <a href="sewing-assets.html">ספריית גזרות</a>
     <h1>חנות התפירה</h1>
     <div data-scene-editor-toggle-slot></div>
   </header>
   <p id="tailor-order" hidden></p>
   <div id="tailor-cuts" role="group" aria-label="גזרת הבגד" hidden>
-    <button type="button" data-cut="bow" aria-pressed="true">פפיון</button>
+    <button type="button" data-cut="bow" aria-pressed="false">פפיון</button>
     <button type="button" data-cut="peach" aria-pressed="false">שמלה</button>
     <button type="button" data-cut="lotus" aria-pressed="false">חולצה</button>
-    <button type="button" data-cut="sakura" aria-pressed="false">חצאית</button>
+    <button type="button" data-cut="sakura" aria-pressed="true">חצאית</button>
   </div>
   <p id="tailor-instruction" role="status" aria-live="polite">טוענים את חנות התפירה…</p>
   <main id="tailor-shop" aria-label="חנות התפירה">
@@ -50,6 +51,7 @@
     <button id="try-bow" type="button" aria-label="למדוד את הסרט על פופה" hidden>
       <img id="finished-bow" src="assets/scenes/tailor/props/12-tailor-studio/images/part-21.png" alt="">
     </button>
+    <div id="player-paws" aria-hidden="true"><img src="assets/sewing/foreground/popa-sewing-paws.png" alt=""></div>
     </div>
   </main>
   <footer class="shop-footer">

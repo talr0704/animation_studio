@@ -139,12 +139,16 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
 }
 
 #tailor-cuts {
-  position: absolute; z-index: 9; top: 61px; inset-inline: 0;
-  margin-inline: auto; width: max-content; display: flex; gap: 4px;
-  padding: 3px; background: #fff7e9f2; border: 1px solid #b58b84; border-radius: 14px;
+  position: absolute; z-index: 8; left: 2%; bottom: calc(var(--table-front) + 3%);
+  width:clamp(160px,22cqw,315px); height:clamp(66px,10cqw,130px); display:flex; gap:clamp(3px,.6cqw,8px); align-items:center;
+  padding:clamp(5px,.8cqw,10px); background:#fff5e8d9; border:2px dashed #b57791; border-radius:17px; box-shadow:0 5px 8px #63415433; direction:ltr;
 }
-#tailor-cuts button { background: none; border: 0; padding: 5px 10px; border-radius: 10px; }
-#tailor-cuts button[aria-pressed=true] { background: #ead2ed; }
+#tailor-cuts button { flex:1; align-self:stretch; border:0; padding:0; border-radius:9px; color:transparent; font-size:0; background:#fffaf0 center/contain no-repeat; filter:drop-shadow(0 2px 1px #6b415544); }
+#tailor-cuts button[data-cut=bow]{background-image:url('../../assets/scenes/tailor/props/12-tailor-studio/images/part-21.png')}
+#tailor-cuts button[data-cut=peach]{background-image:url('../../assets/characters/popa/outfits/peach/parts/dress_body.png')}
+#tailor-cuts button[data-cut=lotus]{background-image:url('../../assets/characters/popa/outfits/lotus/parts/shirt_body.png')}
+#tailor-cuts button[data-cut=sakura]{background-image:url('../../assets/characters/popa/outfits/sakura/parts/skirt_body.png')}
+#tailor-cuts button[aria-pressed=true] { outline:3px solid #fff2a4; outline-offset:3px; filter:drop-shadow(0 0 5px #ffd76e) drop-shadow(0 2px 1px #6b415544); }
 #tailor-cuts:not([hidden]) ~ #tailor-instruction { top: 104px; }
 #tailor-order:not([hidden]) + #tailor-cuts:not([hidden]) { top: 104px; }
 #tailor-order:not([hidden]) + #tailor-cuts:not([hidden]) ~ #tailor-instruction { top: 148px; }
@@ -167,10 +171,12 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
 #tailor-prints { position:absolute; z-index:8; left:31%; bottom:calc(var(--table-front) + 2%); display:flex; gap:5px; align-items:center; padding:5px 7px; border:1px solid #b58b84; border-radius:13px; background:#fff7e9ed; direction:rtl; }
 #tailor-prints button { border:1px solid #bb819f !important; border-radius:9px !important; padding:5px 8px !important; background:#fff0d8 !important; font-size:clamp(11px,1.4cqw,15px); }
 #tailor-prints button[aria-pressed=true] { background:#e7bed8 !important; box-shadow:0 0 0 2px #fff6ca; }
+#player-paws { position:absolute; z-index:12; left:50%; bottom:-31%; width:min(78cqw,820px); transform:translateX(-50%) translateY(10%); pointer-events:none; transition:transform .35s cubic-bezier(.2,.8,.2,1); filter:drop-shadow(0 -2px 2px #5c31422a); }
+#player-paws img { display:block; width:100%; height:auto; }
+body[data-sewing-grab=true] #player-paws { transform:translateX(-50%) translateY(-29%); }
 @media (max-aspect-ratio:1/1){#tailor-cutting-mat,#tailor-pieces{left:14%;bottom:calc(var(--table-front) + 15%);width:37%;height:17%}#tailor-prints{left:29%;bottom:calc(var(--table-front) + 17%);max-width:48%;flex-wrap:wrap}}
 @media (max-height: 520px), (max-width: 510px) {
-  #tailor-cuts { top: 48px; }
-  #tailor-cuts button { padding: 3px 8px; font-size: 13px; }
+  #tailor-cuts { left:2%;bottom:calc(var(--table-front) + 2%);width:136px;height:58px; }
   #tailor-cuts:not([hidden]) ~ #tailor-instruction,
   #tailor-order:not([hidden]) + #tailor-cuts:not([hidden]) { top: 80px; }
   #tailor-order:not([hidden]) + #tailor-cuts:not([hidden]) ~ #tailor-instruction { top: 114px; }

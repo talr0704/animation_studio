@@ -18,7 +18,7 @@ const requests=[
  {tone:'mint',label:'סרט ירוק מנוקד'},
  {tone:'lilac',label:'סרט בצבע לילך'}
 ];
-let deliveries=0,cut="bow";
+let deliveries=0,cut="sakura";
 const initial=()=>({tone:null,stitches:0,activePiece:null,print:'dots',fitted:false});
 let state=initial(),preview=null,popa,wardrobe,fittedBow,flowerLayer,flowerImage,baseDepth,observer;
 let busy=false,operation=0,drag=null,suppressClick=false;
@@ -254,6 +254,7 @@ for(const button of swatches)button.disabled=true;
 function startDrag(event,button,kind){
  if(drag||!event.isPrimary||event.button!==0||button.disabled||editor?.active)return;
  suppressClick=false;
+ document.body.dataset.sewingGrab='true';
  drag={button,target:kind==='product'?fitting:machine,kind,id:event.pointerId,x:event.clientX,y:event.clientY,active:false};
 }
 for(const button of [...swatches,tryBow]){
@@ -291,6 +292,7 @@ function endDrag(event,accept=false){
  const source=button.getBoundingClientRect();
  const dropped=accept&&active&&overTarget(target,event);
  drag=null;
+ delete document.body.dataset.sewingGrab;
  if(button.hasPointerCapture(event.pointerId))button.releasePointerCapture(event.pointerId);
  button.style.translate='';
  delete button.dataset.held;
