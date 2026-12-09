@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>חנות התפירה של פופה</title>
   <link rel="stylesheet" href="popa-browser.css">
-  <link rel="stylesheet" href="game/tailor/tailor.css?v=tailor-workbench-1">
+  <link rel="stylesheet" href="game/tailor/tailor.css?v=tailor-skirt-fit-2">
   <script type="module" src="shared/scene-motion.js?v=tailor1"></script>
 </head>
 <body>
@@ -30,14 +30,27 @@
       <button type="button" data-fabric="mint" aria-label="בד ירוק מנוקד"><img src="assets/scenes/tailor/props/12-tailor-studio/images/part-17.png" alt=""></button>
       <button type="button" data-fabric="lilac" aria-label="בד לילך"><img src="assets/scenes/tailor/props/12-tailor-studio/images/part-18.png" alt=""></button>
     </div>
-    <div id="tailor-cutting-mat" aria-hidden="true" hidden></div>
     <section id="tailor-cutting-stage" aria-label="גזירת בד" hidden>
       <div id="raw-fabric" aria-label="בד לילך גולמי">
-        <span id="cut-path" aria-hidden="true"></span>
+        <svg id="cut-path" viewBox="0 0 300 180" aria-hidden="true">
+          <path id="cut-outline" d="M60 52 H240 V132 H60 Z"/>
+          <path id="cut-mark" d="M60 52 H240 V132 H60 Z" pathLength="1"/>
+          <circle id="cut-point" cx="60" cy="52" r="4"/>
+        </svg>
         <span id="fabric-hole" aria-hidden="true" hidden></span>
         <button id="cut-piece" type="button" aria-label="חתיכת בד גזורה" hidden></button>
       </div>
-      <img id="cutting-scissors" src="assets/scenes/tailor/props/12-tailor-studio/images/part-15.png" alt="מספריים">
+      <svg id="cutting-scissors" data-scene-motion="cutting-scissors" viewBox="-48 -24 80 48" role="img" aria-label="מספריים">
+        <g id="scissor-upper" class="scissor-blade" data-motion-part="upper-blade">
+          <path d="M-20 -5L29 -4Q22 2 0 3L-20 1Z" fill="#ded7e3" stroke="#67556f" stroke-width="1.6"/>
+          <ellipse cx="-29" cy="-2" rx="10" ry="7" fill="none" stroke="#904a90" stroke-width="4"/>
+        </g>
+        <g id="scissor-lower" class="scissor-blade" data-motion-part="lower-blade">
+          <path d="M-20 5L29 4Q22 -2 0 -3L-20 -1Z" fill="#f6edf4" stroke="#67556f" stroke-width="1.6"/>
+          <ellipse cx="-29" cy="2" rx="10" ry="7" fill="none" stroke="#aa62a7" stroke-width="4"/>
+        </g>
+        <circle r="3" fill="#8e768f" stroke="#5f4967"/>
+      </svg>
     </section>
     <div id="tailor-pieces" role="group" aria-label="חלקי הגזרה" hidden></div>
     <div id="tailor-assembly" aria-label="תבנית להרכבת החצאית" hidden></div>
@@ -65,6 +78,6 @@
     <button id="restart-tailor" type="button" hidden>לעצב פריט נוסף</button>
   </footer>
   <script src="vendor/gsap.min.js"></script>
-  <script type="module" src="game/tailor/tailor.js?v=tailor-skirt-flow-1"></script>
+  <script type="module" src="game/tailor/tailor.js?v=tailor-skirt-fit-2"></script>
 </body>
 </html>

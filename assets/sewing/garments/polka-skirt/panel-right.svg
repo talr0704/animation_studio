@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="186 0 114 150">
+  <defs>
+    <pattern id="fabric" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path fill="#ca94e4" d="M0 0h24v24H0z"/>
+      <circle fill="#fbe7f8" cx="6" cy="6" r="2.8"/>
+      <circle fill="#fbe7f8" cx="18" cy="18" r="2.8"/>
+    </pattern>
+  </defs>
+  <path d="M190 28 Q228 27 260 20 L292 110 Q256 130 210 135 Z" fill="url(#fabric)" stroke="#633970" stroke-width="2.5" stroke-linejoin="round"/>
+</svg>

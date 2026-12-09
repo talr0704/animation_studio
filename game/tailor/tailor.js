@@ -9,10 +9,12 @@ const garments={
  bow:{label:'פפיון',asset:null,pieces:['קשר מרכזי','כנפיים']},
  peach:{label:'שמלה',asset:'assets/characters/popa/outfits/peach/parts/dress_body.png',pieces:['מחוך','חצאית']},
  lotus:{label:'חולצה',asset:'assets/characters/popa/outfits/lotus/parts/shirt_body.png',pieces:['חזית החולצה','שרוול']},
- sakura:{label:'חצאית',asset:'assets/characters/popa/outfits/sakura/parts/skirt_body.png',pieces:['פאנל שמאל','פאנל מרכז','פאנל ימין']}
+ sakura:{seams:2,label:'חצאית',asset:'assets/characters/popa/outfits/sakura/parts/skirt_body.png',pieces:['פאנל שמאל','פאנל מרכז','פאנל ימין']}
 };
+const seamCount=garment=>garment.seams??garment.pieces.length;
 const bowAsset=$('finished-bow').getAttribute('src');
-const skirtPartArt=['assets/sewing/garments/polka-skirt/panel-left.png','assets/sewing/garments/polka-skirt/panel-center.png','assets/sewing/garments/polka-skirt/panel-right.png'];
+const skirtPartArt=['left','center','right'].map(side=>`assets/sewing/garments/polka-skirt/panel-${side}.svg`);
+const skirtProduct='assets/sewing/garments/polka-skirt/finished-skirt.svg';
 const skirtArtUrl=index=>new URL(skirtPartArt[index],window.location.href).href;
 const editor=window.popaSceneAnimations;
 const requests=[
@@ -27,9 +29,21 @@ let busy=false,operation=0,drag=null,seamTrace=null,suppressClick=false;
 let cutTrace=null;
 const motions=new Map();
 
+function createSeamGuide(){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('class','seam-guide');
+ svg.setAttribute('aria-hidden','true');
+ svg.setAttribute('viewBox','0 0 300 150');
+ svg.innerHTML=`<path class="seam-left" d="M110 28L90 135"/>
+  <path class="seam-right" d="M190 28L210 135"/>
+  <path class="seam-left stitched" d="M110 28L90 135" pathLength="1"/>
+  <path class="seam-right stitched" d="M190 28L210 135" pathLength="1"/>`;
+ return svg;
+}
+
 function render(){
  const {tone,cutProgress=0,cutDone=false,separated=false,stitches,activePiece,placed=[],seamProgress=0,print,fitted}=preview??state;
- const garment=garments[cut],complete=stitches===garment.pieces.length;
+ const garment=garments[cut],complete=stitches===seamCount(garment);
  const product=$('finished-bow');
  // The first playable recipe begins directly on the work table. The lookbook is
  // deliberately out of the way here: it is not a row of game-menu buttons.
@@ -38,7 +52,8 @@ function render(){
   button.disabled=busy||Boolean(drag);
   button.setAttribute('aria-pressed',String(button.dataset.cut===cut));
  }
- product.src=garment.asset??bowAsset;
+ product.src=cut==='sakura'?skirtProduct:garment.asset??bowAsset;
+ tryBow.dataset.skirt=String(cut==='sakura');
  tryBow.dataset.garment=cut==='bow'?'':garment.label;
  tryBow.setAttribute('aria-label',`למדוד את ה${garment.label} על פופה`);
  const request=requests[deliveries%requests.length];
@@ -61,15 +76,13 @@ function render(){
  tryBow.style.setProperty('--garment-print',printLayer(print));
  const cuttingStage=$('tailor-cutting-stage'),cutPiece=$('cut-piece'),fabricHole=$('fabric-hole');
  const cutFlow=cut==='sakura'&&!preview;
- const prototype=cutFlow&&!separated;
+ const prototype=(cutFlow||preview?.cutting)&&!separated;
  cuttingStage.hidden=!prototype;
- cuttingStage.style.setProperty('--cut-progress',cutProgress);
- $('cut-path').style.setProperty('--cut-progress',cutProgress);
+ if(prototype)drawCut(cutProgress);
  fabricHole.hidden=!cutDone;
  cutPiece.hidden=!cutDone||separated;
- const pieces=$('tailor-pieces'),cuttingMat=$('tailor-cutting-mat');
+ const pieces=$('tailor-pieces');
  pieces.hidden=!cutFlow||!separated||Boolean(editor?.active)||!tone||complete;
- cuttingMat.hidden=pieces.hidden;
  pieces.replaceChildren(...garment.pieces.map((label,index)=>{
   const done=cut==='sakura'?placed.includes(index):index<stitches;
   const button=document.createElement('button');button.type='button';button.className='tailor-piece';button.dataset.piece=String(index);button.disabled=busy||done;
@@ -79,20 +92,22 @@ function render(){
   button.onclick=()=>cut==='sakura'?placeSkirtPiece(index):selectPiece(index);button.addEventListener('pointerdown',event=>startDrag(event,button,'piece'));return button;
  }));
  const assembly=$('tailor-assembly'),needsAssembly=cut==='sakura'&&Boolean(tone)&&!complete;
- assembly.hidden=!cutFlow||!separated||!needsAssembly;
+ assembly.hidden=!needsAssembly||!separated;
  assembly.dataset.ready=String(needsAssembly&&placed.length===garment.pieces.length&&!busy);
- assembly.dataset.progress=String(seamProgress);
+ assembly.dataset.seam=String(stitches);
  assembly.style.setProperty('--seam-progress',seamProgress);
- assembly.replaceChildren(...(needsAssembly?[0,1,2].map(index=>{const part=document.createElement('span');part.className='assembly-piece';part.dataset.piece=String(index);part.dataset.placed=String(placed.includes(index));part.dataset.art='true';part.style.setProperty('--piece-art',`url("${skirtArtUrl(index)}")`);return part;}):[]),...(needsAssembly&&placed.length===garment.pieces.length?[Object.assign(document.createElement('span'),{className:'seam-guide','ariaHidden':'true'})]:[]));
+ assembly.replaceChildren(...(needsAssembly?[0,1,2].map(index=>{const part=document.createElement('span');part.className='assembly-piece';part.dataset.piece=String(index);part.dataset.placed=String(placed.includes(index));part.dataset.art='true';part.style.setProperty('--piece-art',`url("${skirtArtUrl(index)}")`);return part;}):[]),...(needsAssembly&&placed.length===garment.pieces.length?[createSeamGuide()]:[]));
  const prints=$('tailor-prints');prints.hidden=true;
  for(const button of prints.querySelectorAll('button'))button.setAttribute('aria-pressed',String(button.dataset.print===print));
  $('machine-fabric').hidden=!tone||complete;
  $('machine-seam').hidden=!stitches||complete;
- $('machine-seam').style.setProperty('--stitched',stitches/garment.pieces.length);
+ $('machine-seam').style.setProperty('--stitched',stitches/seamCount(garment));
  machine.hidden=cutFlow;
  machine.disabled=!tone||complete||(cut==='sakura'?true:activePiece===null);
  machine.setAttribute('aria-busy',String(busy));
  $('try-bow').hidden=!complete||fitted;
+ shop.dataset.skirt=String(cut==='sakura');
+ shop.dataset.showFitting=String(cut==='sakura'&&complete);
  $('finished-bow').dataset.fabricTone=tone??'lilac';
  fittedBow.hidden=!fitted||Boolean(garment);
  fittedBow.dataset.fabricTone=tone??'lilac';
@@ -100,37 +115,105 @@ function render(){
  flowerLayer.style.zIndex=fitted&&!garment?'100000':baseDepth;
  $('restart-tailor').hidden=!complete;
  $('restart-tailor').disabled=busy;
- $('tailor-instruction').textContent=cutFlow?(!separated?(cutDone?'הגזירה הושלמה — גררי את החתיכה הגזורה הצידה.':'החזיקי על הבד ועקבי עם המספריים לאורך הקו המקווקו. אפשר לעצור ולהמשיך בכל רגע.'):(placed.length<garment.pieces.length?'סדרי את שלושת הפאנלים על תבנית החצאית; כל חלק ננעל ומוצמד בסיכה.':'הפאנלים מיושרים ומוצמדים. שלב התפירה הבא יחבר אותם לאורך קווי התפר.')):fitted?(preview?`פופה מודדת את ה${garment.label} שתפרת`:state.feedback):complete?`גררי את ה${garment.label} המוכנה אל פופה או לחצי עליה`:tone?
+ $('tailor-instruction').textContent=cutFlow&&!complete?(!separated?(cutDone?'הגזירה הושלמה — גררי את החתיכה הגזורה הצידה.':'החזיקי על הבד ועקבי עם המספריים לאורך הקו המקווקו. אפשר לעצור ולהמשיך בכל רגע.'):(placed.length<garment.pieces.length?'סדרי את שלושת הפאנלים על תבנית החצאית; כל חלק ננעל ומוצמד בסיכה.':`עקבי אחר הקו שבין חלקי הבד · תפר ${stitches+1} מתוך 2`)):fitted?(preview?`פופה מודדת את ה${garment.label} שתפרת`:state.feedback):complete?`גררי את ה${garment.label} המוכנה אל פופה או לחצי עליה`:tone?
   (cut==='sakura'?(placed.length<garment.pieces.length?'גררי את שלושת הפאנלים אל תבנית החצאית והצמידי אותם בסיכות':`עקבי עם העכבר או האצבע לאורך הקו המקווקו · תפר ${stitches+1} מתוך ${garment.pieces.length}`):(activePiece===null?`בחרי חלק גזרה לתפירה · ${stitches} מתוך ${garment.pieces.length}`:`תופרים: ${garment.pieces[activePiece]} · ${stitches} מתוך ${garment.pieces.length}`)):'בחרי בד או גררי אותו אל מכונת התפירה';
 }
+const cutStage=$('tailor-cutting-stage'),outline=$('cut-outline'),scissors=$('cutting-scissors');
+const cutLength=outline.getTotalLength();
+function drawCut(progress){
+ const distance=progress*cutLength;
+ const point=outline.getPointAtLength(distance);
+ const next=outline.getPointAtLength(Math.min(distance+2,cutLength));
+ const previous=outline.getPointAtLength(Math.max(0,distance-2));
+ const angle=Math.atan2(next.y-previous.y,next.x-previous.x)*180/Math.PI;
+ $('cut-mark').style.strokeDashoffset=String(1-progress);
+ $('cut-point').setAttribute('cx',point.x);
+ $('cut-point').setAttribute('cy',point.y);
+ // The SVG and scissors share the same proportional frame.
+ scissors.style.left=`${point.x/3}%`;
+ scissors.style.top=`${point.y/1.8}%`;
+ scissors.style.setProperty('--cut-angle',`${angle}deg`);
+ scissors.dataset.started=String(progress>0);
+}
+function playSnips(review=false){
+ if(!review&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ for(const [id,angle] of [['scissor-upper',-15],['scissor-lower',15]]){
+  animate(id,[{rotate:'0deg'},{rotate:`${angle}deg`},{rotate:'0deg'}],
+   {duration:380,iterations:review?3:Infinity,easing:'ease-in-out'},review);
+ }
+}
+function stopSnips(){
+ for(const id of ['scissor-upper','scissor-lower']){
+  motions.get(id)?.cancel();
+  motions.delete(id);
+ }
+ delete scissors.dataset.cutting;
+}
+function cutPointer(event){
+ return new DOMPoint(event.clientX,event.clientY).matrixTransform(outline.getScreenCTM().inverse());
+}
 function updateCutting(event){
- if(!cutTrace||event.pointerId!==cutTrace.id||state.cutDone)return;
- const stage=$('tailor-cutting-stage').getBoundingClientRect();
- const dx=event.clientX-cutTrace.x,dy=event.clientY-cutTrace.y;
- const travelled=Math.hypot(dx,dy);
- if(travelled<3)return;
- cutTrace.x=event.clientX;cutTrace.y=event.clientY;
- const next=Math.min(1,state.cutProgress+travelled/(stage.width*2.15));
- state={...state,cutProgress:next,cutDone:next>=1};
- $('cutting-scissors').style.left=`${((event.clientX-stage.left)/stage.width)*100}%`;
- $('cutting-scissors').style.top=`${((event.clientY-stage.top)/stage.height)*100}%`;
- $('cutting-scissors').style.rotate=`${Math.atan2(dy,dx)*180/Math.PI}deg`;
+ if(event.pointerId!==cutTrace||state.cutDone)return;
+ const pointer=cutPointer(event);
+ const distance=state.cutProgress*cutLength;
+ let closest=Infinity, advanced=distance;
+ for(let candidate=distance;candidate<=Math.min(distance+65,cutLength+2);candidate+=2){
+  const position=Math.min(cutLength,candidate);
+  const point=outline.getPointAtLength(position);
+  const error=Math.hypot(pointer.x-point.x,pointer.y-point.y);
+  if(error<closest){closest=error;advanced=position;}
+ }
+ if(closest>13||advanced===distance)return;
+ const next=advanced>=cutLength-2?1:advanced/cutLength;
+ state={...state,cutProgress:next,cutDone:next===1};
+ drawCut(next);
+ if(state.cutDone){stopSnips();render();}
+}
+cutStage.addEventListener('pointerdown',event=>{
+ if(event.button!==0||cutTrace!==null||state.cutDone||editor?.active)return;
+ const point=outline.getPointAtLength(state.cutProgress*cutLength);
+ const pointer=cutPointer(event);
+ if(Math.hypot(pointer.x-point.x,pointer.y-point.y)>16)return;
+ event.preventDefault();
+ cutTrace=event.pointerId;
+ scissors.dataset.cutting='true';
+ playSnips();
+ cutStage.setPointerCapture(event.pointerId);
+});
+cutStage.addEventListener('pointermove',updateCutting);
+cutStage.addEventListener('lostpointercapture',()=>{
+ cutTrace=null;
+ stopSnips();
+});
+$('cut-piece').addEventListener('click',event=>{
+ if(event.detail!==0||!state.cutDone||editor?.active)return;
+ state={...state,separated:true};
  render();
-}
-function beginCutting(event){
- if(event.button!==0||state.cutDone||editor?.active)return;
- cutTrace={id:event.pointerId,x:event.clientX,y:event.clientY};
- $('tailor-cutting-stage').setPointerCapture(event.pointerId);
- updateCutting(event);
-}
-function endCutting(event){if(!cutTrace||cutTrace.id!==event.pointerId)return;cutTrace=null;}
-$('tailor-cutting-stage').addEventListener('pointerdown',beginCutting);
-$('tailor-cutting-stage').addEventListener('pointermove',updateCutting);
-$('tailor-cutting-stage').addEventListener('pointerup',endCutting);
-$('tailor-cutting-stage').addEventListener('pointercancel',endCutting);
+});
 $('cut-piece').addEventListener('pointerdown',event=>{
- if(event.button!==0||!state.cutDone)return;const piece=event.currentTarget;piece.setPointerCapture(event.pointerId);piece.dataset.held='';
- piece.addEventListener('pointerup',()=>{delete piece.dataset.held;state={...state,separated:true};render();},{once:true});
+ if(event.button!==0||!state.cutDone||editor?.active)return;
+ event.preventDefault();
+ const piece=event.currentTarget,id=event.pointerId;
+ const x=event.clientX,y=event.clientY;
+ piece.setPointerCapture(id);
+ piece.dataset.held='';
+ const listeners=new AbortController();
+ const options={signal:listeners.signal};
+ piece.addEventListener('pointermove',move=>{
+  if(move.pointerId===id)piece.style.translate=`${move.clientX-x}px ${move.clientY-y}px`;
+ },options);
+ piece.addEventListener('pointerup',up=>{
+  if(up.pointerId!==id)return;
+  const bounds=cutStage.getBoundingClientRect();
+  if(Math.hypot(up.clientX-x,up.clientY-y)<bounds.width*.12)return;
+  state={...state,separated:true};
+  render();
+ },options);
+ piece.addEventListener('lostpointercapture',()=>{
+  listeners.abort();
+  delete piece.dataset.held;
+  piece.style.translate='';
+ },{once:true});
 });
 function printLayer(print){return {dots:'radial-gradient(circle at 20% 20%, #fff7e0 0 8%, transparent 9%)',stripes:'repeating-linear-gradient(135deg, #ffffff88 0 10%, transparent 10% 22%)',hearts:'radial-gradient(circle at 30% 35%, #ffebf3 0 7%, transparent 8%)'}[print]??'none';}
 function selectPiece(index){if(editor?.active||busy||index<state.stitches)return;state={...state,activePiece:index};render();machine.focus({preventScroll:true});}
@@ -141,19 +224,23 @@ function placeSkirtPiece(index){
  render();
  if(placed.length===garments.sakura.pieces.length){
   const assembly=$('tailor-assembly');
-  animate('tailor-assembly',[{transform:'scale(.94)',filter:'brightness(1.25)'},{transform:'scale(1)',filter:'brightness(1)'}],340);
+  animate('tailor-assembly',[{scale:'.94',filter:'brightness(1.25)'},{scale:'1',filter:'brightness(1)'}],340);
  }
 }
 
-function animate(id,frames,duration,previewing=false){
+function animate(id,frames,timing,previewing=false){
  if(!previewing&&matchMedia('(prefers-reduced-motion: reduce)').matches)return null;
  const node=$(id);
  motions.get(id)?.cancel();
- const animation=node.animate(frames,{duration});
+ const animation=node.animate(frames,timing);
  motions.set(id,animation);
  return animation;
 }
 function stop(){
+ if(cutTrace!==null&&cutStage.hasPointerCapture(cutTrace))cutStage.releasePointerCapture(cutTrace);
+ cutTrace=null;
+ seamTrace=null;
+ delete scissors.dataset.cutting;
  operation++;
  busy=false;
  for(const motion of motions.values())motion.cancel();
@@ -179,7 +266,7 @@ function stitch(previewing=false){
  const needle=$('machine-needle').offsetHeight;
  const fabric=$('machine-fabric').offsetWidth;
  const fall=`0px ${needle*.29}px`,feed=`${-fabric*.13}px 0px`;
- const total=garments[cut].pieces.length,from=(preview??state).stitches/total,to=from+1/total;
+ const total=seamCount(garments[cut]),from=(preview??state).stitches/total,to=from+1/total;
  const seam=$('machine-seam');
  const duration=520;
  const seamMotion=animate('machine-seam',[
@@ -210,6 +297,7 @@ function stitch(previewing=false){
  ];
 }
 function reveal(previewing=false){
+ if(cut==='sakura')return animate('finished-bow',[{scale:'.9',opacity:.5},{scale:'1',opacity:1}],350,previewing);
  const bed=$('sewing-machine').getBoundingClientRect();
  const bow=tryBow.getBoundingClientRect();
  const fromX=bed.left+bed.width*.33-bow.left-bow.width/2;
@@ -234,26 +322,32 @@ async function sew(){
  state.seamProgress=0;
  busy=false;
  render();
- if(state.stitches===garments[cut].pieces.length){reveal();$('try-bow').focus({preventScroll:true});}
+ if(state.stitches===seamCount(garments[cut])){
+  reveal();
+  $('try-bow').focus({preventScroll:true});}
 }
 
+function seamPointer(event){
+ const bounds=$('tailor-assembly').getBoundingClientRect();
+ return {x:(event.clientX-bounds.left)*300/bounds.width,y:(event.clientY-bounds.top)*150/bounds.height};
+}
+function seamStart(){return state.stitches===0?110:190;}
 function beginSeamTrace(event){
  const assembly=$('tailor-assembly');
  if(event.button!==0||editor?.active||busy||cut!=='sakura'||assembly.dataset.ready!=='true')return;
- const bounds=assembly.getBoundingClientRect();
- const start=bounds.left+bounds.width*.2,end=bounds.left+bounds.width*.8;
- if(event.clientX<start-bounds.width*.1||event.clientX>end+bounds.width*.1)return;
- seamTrace={id:event.pointerId,start,end,last:Math.max(0,Math.min(1,(event.clientX-start)/(end-start)))};
+ const {x,y}=seamPointer(event),start=seamStart();
+ const targetX=start+(start===110?-20:20)*state.seamProgress;
+ if(Math.hypot(x-targetX,y-(28+107*state.seamProgress))>18)return;
+ seamTrace={id:event.pointerId};
  assembly.setPointerCapture(event.pointerId);
  event.preventDefault();
- updateSeamTrace(event);
 }
 function updateSeamTrace(event){
  if(!seamTrace||event.pointerId!==seamTrace.id)return;
- const next=Math.max(0,Math.min(1,(event.clientX-seamTrace.start)/(seamTrace.end-seamTrace.start)));
- if(next<seamTrace.last-.12)return;
- seamTrace.last=Math.max(seamTrace.last,next);
- state={...state,seamProgress:Math.max(state.seamProgress,seamTrace.last)};
+ const {x,y}=seamPointer(event),start=seamStart();
+ const next=Math.max(0,Math.min(1,(y-28)/107));
+ if(Math.abs(x-(start+(start===110?-20:20)*next))>19||next-state.seamProgress>.3)return;
+ state.seamProgress=Math.max(state.seamProgress,next);
  $('tailor-assembly').style.setProperty('--seam-progress',state.seamProgress);
  if(state.seamProgress>=.96){
   seamTrace=null;
@@ -282,7 +376,7 @@ machine.addEventListener('click',event=>{
  sew();
 });
 async function fitBow(source=tryBow.getBoundingClientRect()){
- if(editor?.active||busy||state.stitches!==garments[cut].pieces.length||state.fitted)return;
+ if(editor?.active||busy||state.stitches!==seamCount(garments[cut])||state.fitted)return;
  const garment=garments[cut];
  if(cut!=='bow'){
   const token=++operation;
@@ -334,7 +428,7 @@ $('restart-tailor').addEventListener('click',()=>{
  stop();
  state=initial();
  render();
- swatches[0].focus({preventScroll:true});
+ if(cut!=='sakura')swatches[0].focus({preventScroll:true});
 });
 
 for(const button of cutButtons)button.addEventListener('click',()=>{
@@ -433,10 +527,11 @@ try{
   render();
   action();
  };
+ editor?.registerAction('tailor:cut','פתיחה וסגירה של להבי המספריים',review({cutting:true,cutProgress:.12},()=>playSnips(true)));
  editor?.registerAction('tailor:fabric','העברת בד למכונה',review({},()=>transfer(swatches[2].getBoundingClientRect(),true)));
- editor?.registerAction('tailor:assemble','הצמדת חלקי החצאית לתבנית',review({placed:[0,1,2]},()=>animate('tailor-assembly',[{transform:'scale(.94)',filter:'brightness(1.25)'},{transform:'scale(1)',filter:'brightness(1)'}],340,true)));
+ editor?.registerAction('tailor:assemble','הצמדת חלקי החצאית לתבנית',review({separated:true,placed:[0,1,2]},()=>animate('tailor-assembly',[{scale:'.94',filter:'brightness(1.25)'},{scale:'1',filter:'brightness(1)'}],340,true)));
  editor?.registerAction('tailor:sew','תפירת חלק גזרה במכונה',review({placed:[0,1,2],stitches:1,activePiece:1},()=>stitch(true)));
- editor?.registerAction('tailor:finish','חשיפת הבגד המוגמר',review({placed:[0,1,2],stitches:2},()=>reveal(true)));
+ editor?.registerAction('tailor:finish','חשיפת הבגד המוגמר',review({placed:[0,1,2],stitches:seamCount(garments[cut])},()=>reveal(true)));
  editor?.registerAction('tailor:fit','מדידת הסרט על פופה',()=>{
   stop();
   preview={tone:'lilac',stitches:2,activePiece:null,print:'dots',fitted:false};
