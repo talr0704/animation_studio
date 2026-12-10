@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>חנות התפירה של פופה</title>
   <link rel="stylesheet" href="popa-browser.css">
-  <link rel="stylesheet" href="game/tailor/tailor.css?v=tailor-skirt-fit-2">
+  <link rel="stylesheet" href="game/tailor/tailor.css?v=tailor-skirt-spread-1">
   <script type="module" src="shared/scene-motion.js?v=tailor1"></script>
 </head>
 <body>
@@ -52,7 +52,7 @@
         <circle r="3" fill="#8e768f" stroke="#5f4967"/>
       </svg>
     </section>
-    <div id="tailor-pieces" role="group" aria-label="חלקי הגזרה" hidden></div>
+    <div id="tailor-pieces" data-scene-motion="skirt-panels" role="group" aria-label="חלקי הגזרה" hidden></div>
     <div id="tailor-assembly" aria-label="תבנית להרכבת החצאית" hidden></div>
     <div id="tailor-prints" role="group" aria-label="הדפס לבגד" hidden>
       <span>הדפס:</span>
@@ -78,6 +78,6 @@
     <button id="restart-tailor" type="button" hidden>לעצב פריט נוסף</button>
   </footer>
   <script src="vendor/gsap.min.js"></script>
-  <script type="module" src="game/tailor/tailor.js?v=tailor-skirt-fit-2"></script>
+  <script type="module" src="game/tailor/tailor.js?v=tailor-skirt-spread-1"></script>
 </body>
 </html>

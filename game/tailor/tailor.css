@@ -195,6 +195,10 @@ button:focus-visible,a:focus-visible { outline: 3px solid #753c74; outline-offse
   position:absolute; z-index:7; left:50%; top:48%; transform:translate(-50%,-50%);
   width:min(68cqw,78svh); aspect-ratio:2; pointer-events:none; touch-action:none;
 }
+#tailor-pieces[inert] + #tailor-assembly { opacity:0; }
+@media (prefers-reduced-motion:no-preference) {
+  #tailor-assembly { transition:opacity 150ms ease; }
+}
 #tailor-assembly.drop-target { filter:drop-shadow(0 0 6px #fff4a8); }
 #tailor-assembly[data-ready=true] { pointer-events:auto; cursor:crosshair; }
 .assembly-piece {

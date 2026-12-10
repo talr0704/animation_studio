@@ -80,6 +80,19 @@
   ],
   "props": [
     {
+      "id": "tailor.skirt-panels",
+      "label": "חלקי החצאית",
+      "status": "active",
+      "editable": true,
+      "images": [
+        "assets/sewing/garments/polka-skirt/panel-left.svg",
+        "assets/sewing/garments/polka-skirt/panel-center.svg",
+        "assets/sewing/garments/polka-skirt/panel-right.svg"
+      ],
+      "sceneMotion": "assets/scenes/tailor/animations/in-scene.json",
+      "animationEditor": "tailor.html?animationEdit=1"
+    },
+    {
       "id": "tailor.sewing-machine",
       "label": "מכונת תפירה",
       "status": "active",

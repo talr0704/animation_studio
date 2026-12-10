@@ -15,6 +15,8 @@ const seamCount=garment=>garment.seams??garment.pieces.length;
 const bowAsset=$('finished-bow').getAttribute('src');
 const skirtPartArt=['left','center','right'].map(side=>`assets/sewing/garments/polka-skirt/panel-${side}.svg`);
 const skirtProduct='assets/sewing/garments/polka-skirt/finished-skirt.svg';
+// The panel SVG view boxes share the coordinates of the assembled skirt.
+const skirtPanelBoxes=[[0,114],[86,128],[186,114]];
 const skirtArtUrl=index=>new URL(skirtPartArt[index],window.location.href).href;
 const editor=window.popaSceneAnimations;
 const requests=[
@@ -82,12 +84,17 @@ function render(){
  fabricHole.hidden=!cutDone;
  cutPiece.hidden=!cutDone||separated;
  const pieces=$('tailor-pieces');
- pieces.hidden=!cutFlow||!separated||Boolean(editor?.active)||!tone||complete;
+ const showPieces=(cutFlow&&!editor?.active)||preview?.spread;
+ pieces.hidden=!showPieces||!separated||!tone||complete;
  pieces.replaceChildren(...garment.pieces.map((label,index)=>{
   const done=cut==='sakura'?placed.includes(index):index<stitches;
   const button=document.createElement('button');button.type='button';button.className='tailor-piece';button.dataset.piece=String(index);button.disabled=busy||done;
   button.style.setProperty('--piece-fabric',`url("${fabric}")`);button.setAttribute('aria-label',done?`${label} מונח בתבנית`: `גררי את ${label} אל תבנית החצאית`);
   if(cut==='sakura'){button.dataset.art='true';button.style.setProperty('--piece-art',`url("${skirtArtUrl(index)}")`);}
+  if(cut==='sakura'){
+   button.id=`skirt-panel-${index}`;
+   button.dataset.motionPart=`panel-${index}`;
+  }
  button.setAttribute('aria-pressed',String(index===activePiece));button.textContent=done?'✓ '+label:label;
   button.onclick=()=>cut==='sakura'?placeSkirtPiece(index):selectPiece(index);button.addEventListener('pointerdown',event=>startDrag(event,button,'piece'));return button;
  }));
@@ -185,10 +192,40 @@ cutStage.addEventListener('lostpointercapture',()=>{
  cutTrace=null;
  stopSnips();
 });
-$('cut-piece').addEventListener('click',event=>{
- if(event.detail!==0||!state.cutDone||editor?.active)return;
+function spreadSkirtPanels(source,previewing=false){
+ const buttons=[...$('tailor-pieces').children];
+ return buttons.map((button,index)=>{
+  const target=button.getBoundingClientRect();
+  const [left,width]=skirtPanelBoxes[index];
+  const artworkScale=Math.min(target.width/width,target.height/150);
+  const x=source.left+(left+width/2)*source.width/300-target.left-target.width/2;
+  const y=source.top+source.height/2-target.top-target.height/2;
+  const scaleX=source.width/(300*artworkScale),scaleY=source.height/(150*artworkScale);
+  return animate(button.id,[
+   {translate:`${x}px ${y}px`,scale:`${scaleX} ${scaleY}`},
+   {translate:`${x*.72}px ${y*.72-8}px`,scale:`${1+(scaleX-1)*.72} ${1+(scaleY-1)*.72}`,offset:.32},
+   {translate:'0px 0px',scale:'1'}
+  ],{duration:620,easing:'cubic-bezier(.22,.7,.28,1)'},previewing);
+ }).filter(Boolean);
+}
+async function separateFabric(source,keyboard=false){
+ if(state.separated||editor?.active)return;
  state={...state,separated:true};
  render();
+ const motions=spreadSkirtPanels(source);
+ const pieces=$('tailor-pieces');
+ const token=operation;
+ if(motions.length){
+  pieces.inert=true;
+  await Promise.allSettled(motions.map(motion=>motion.finished));
+  if(token!==operation)return;
+  pieces.inert=false;
+ }
+ if(keyboard)pieces.querySelector('button')?.focus({preventScroll:true});
+}
+$('cut-piece').addEventListener('click',event=>{
+ if(event.detail!==0||!state.cutDone||editor?.active)return;
+ separateFabric(event.currentTarget.getBoundingClientRect(),true);
 });
 $('cut-piece').addEventListener('pointerdown',event=>{
  if(event.button!==0||!state.cutDone||editor?.active)return;
@@ -206,8 +243,8 @@ $('cut-piece').addEventListener('pointerdown',event=>{
   if(up.pointerId!==id)return;
   const bounds=cutStage.getBoundingClientRect();
   if(Math.hypot(up.clientX-x,up.clientY-y)<bounds.width*.12)return;
-  state={...state,separated:true};
-  render();
+  piece.style.translate=`${up.clientX-x}px ${up.clientY-y}px`;
+  separateFabric(piece.getBoundingClientRect());
  },options);
  piece.addEventListener('lostpointercapture',()=>{
   listeners.abort();
@@ -242,6 +279,7 @@ function stop(){
  seamTrace=null;
  delete scissors.dataset.cutting;
  operation++;
+ $('tailor-pieces').inert=false;
  busy=false;
  for(const motion of motions.values())motion.cancel();
  motions.clear();
@@ -529,6 +567,12 @@ try{
  };
  editor?.registerAction('tailor:cut','פתיחה וסגירה של להבי המספריים',review({cutting:true,cutProgress:.12},()=>playSnips(true)));
  editor?.registerAction('tailor:fabric','העברת בד למכונה',review({},()=>transfer(swatches[2].getBoundingClientRect(),true)));
+ editor?.registerAction('tailor:spread','פרישת חלקי הבד',review({cutting:true,cutDone:true,cutProgress:1},()=>{
+  const source=$('cut-piece').getBoundingClientRect();
+  Object.assign(preview,{spread:true,separated:true});
+  render();
+  spreadSkirtPanels(source,true);
+ }));
  editor?.registerAction('tailor:assemble','הצמדת חלקי החצאית לתבנית',review({separated:true,placed:[0,1,2]},()=>animate('tailor-assembly',[{scale:'.94',filter:'brightness(1.25)'},{scale:'1',filter:'brightness(1)'}],340,true)));
  editor?.registerAction('tailor:sew','תפירת חלק גזרה במכונה',review({placed:[0,1,2],stitches:1,activePiece:1},()=>stitch(true)));
  editor?.registerAction('tailor:finish','חשיפת הבגד המוגמר',review({placed:[0,1,2],stitches:seamCount(garments[cut])},()=>reveal(true)));
